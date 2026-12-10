@@ -1,0 +1,136 @@
+.figure {
+  position: relative;
+  min-width: 0;
+}
+
+.plot {
+  width: 100%;
+  touch-action: pan-y;
+  cursor: crosshair;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.plot:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+  border-radius: var(--radius-sm);
+}
+
+.grid {
+  stroke: var(--rule);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.baseline {
+  stroke: var(--rule-strong);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.tick {
+  fill: var(--ink-3);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  font-stretch: 92%;
+}
+
+.crosshair {
+  stroke: var(--ink-3);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+  pointer-events: none;
+}
+
+.line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.dot {
+  stroke: var(--paper);
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.tooltip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  min-width: 11rem;
+  max-width: 17rem;
+  padding: 0.625rem 0.75rem;
+  background: var(--raised);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  pointer-events: none;
+}
+
+.tooltipTitle {
+  margin-bottom: 0.375rem;
+  font-weight: 620;
+}
+
+.tooltipRows {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.25rem 0.5rem;
+  align-items: center;
+}
+
+.tooltipRows > div,
+.tooltipRows dt {
+  display: contents;
+}
+
+.tooltipRows dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 560;
+}
+
+.tooltipLabel {
+  color: var(--ink-2);
+}
+
+.tooltipTotal .tooltipLabel,
+.tooltipTotal dd {
+  margin-top: 0.125rem;
+  padding-top: 0.3125rem;
+  border-top: 1px solid var(--rule);
+  color: var(--ink);
+  font-weight: 620;
+}
+
+.tooltipTotal .swatch,
+.tooltipTotal .swatchLine {
+  margin-top: 0.4375rem;
+}
+
+.tooltipHint {
+  margin-top: 0.5rem;
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+}
+
+.swatch {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 2px;
+  background: var(--swatch);
+}
+
+.swatchLine {
+  width: 0.75rem;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--swatch);
+}

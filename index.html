@@ -1,13 +1,39 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>meu-painel</title>
+    <title>Atlas PIB Brasil</title>
+    <meta
+      name="description"
+      content="O PIB brasileiro trimestre a trimestre, com dados oficiais do IBGE: crescimento, contribuições setoriais e a leitura de cada divulgação."
+    />
+    <meta name="theme-color" content="#f4f6f3" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1822" media="(prefers-color-scheme: dark)" />
+    <meta property="og:title" content="Atlas PIB Brasil" />
+    <meta
+      property="og:description"
+      content="O PIB brasileiro trimestre a trimestre, com dados oficiais do IBGE."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <script>
+      // Resolve the theme before first paint so dark-mode users never see a light flash.
+      (function () {
+        var theme;
+        try {
+          theme = localStorage.getItem('atlas-pib:theme');
+        } catch (_) {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <noscript>Este painel precisa de JavaScript para desenhar os gráficos.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

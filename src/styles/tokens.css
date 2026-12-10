@@ -1,0 +1,93 @@
+/*
+ * Design tokens. Components reference roles, never raw hex, so the light and
+ * dark themes swap in one place. Chart colors were validated for color-vision
+ * deficiency against each theme's surface (adjacent ΔE ≥ 11, see README).
+ *
+ * The theme is resolved before first paint by the inline script in index.html
+ * (stored choice, else the OS preference), which always sets [data-theme].
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Survey-map paper and chart ink */
+  --paper: #f4f6f3;
+  --raised: #ffffff;
+  --ink: #12263a;
+  --ink-2: #4b5c6b;
+  --ink-3: #64727e;
+  --rule: #d6ddd8;
+  --rule-strong: #aab7af;
+  --contour: #e1e7e2;
+  --wash: rgb(18 38 58 / 0.05);
+  --shadow: 0 1px 2px rgb(18 38 58 / 0.06), 0 8px 24px -6px rgb(18 38 58 / 0.14);
+
+  /* Categorical series (fixed order, never cycled) */
+  --series-1: #2f6fd0;
+  --series-2: #e0702a;
+  --series-3: #00a387;
+  --series-4: #d99a00;
+  --series-5: #d9578f;
+  --series-gdp: var(--ink);
+  --series-residual: #a3ada8;
+
+  /* Diverging: contraction ↔ growth, neutral midpoint */
+  --grow: #2a63bd;
+  --shrink: #c0412b;
+  --neutral: #e6eae6;
+  --grow-text: #1f57ad;
+  --shrink-text: #b03a26;
+
+  --recession: rgb(192 65 43 / 0.07);
+  --recession-edge: rgb(192 65 43 / 0.28);
+
+  /* Type */
+  --font: 'Archivo Variable', 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-md: 0.9375rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 2rem;
+  --text-display: clamp(1.875rem, 1.2rem + 2.6vw, 3.25rem);
+
+  /* Space and shape */
+  --gutter: clamp(1rem, 0.4rem + 2.6vw, 3rem);
+  --page-max: 82rem;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --header-h: 4rem;
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --paper: #0f1822;
+  --raised: #182331;
+  --ink: #e4eaee;
+  --ink-2: #a5b2bd;
+  --ink-3: #8794a0;
+  --rule: #253342;
+  --rule-strong: #3b4d60;
+  --contour: #1b2734;
+  --wash: rgb(228 234 238 / 0.06);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -8px rgb(0 0 0 / 0.55);
+
+  --series-1: #3a8ae8;
+  --series-2: #e76624;
+  --series-3: #00a888;
+  --series-4: #d28e05;
+  --series-5: #e24d8b;
+  --series-residual: #5f6d79;
+
+  --grow: #3f82e0;
+  --shrink: #dc5a42;
+  --neutral: #1f2b38;
+  --grow-text: #7fb0f2;
+  --shrink-text: #f08a74;
+
+  --recession: rgb(220 90 66 / 0.1);
+  --recession-edge: rgb(220 90 66 / 0.35);
+}

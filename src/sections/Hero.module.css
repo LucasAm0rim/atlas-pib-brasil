@@ -1,0 +1,74 @@
+.hero {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.copy {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  align-items: end;
+  gap: 1.5rem clamp(2rem, 4vw, 4rem);
+}
+
+.title {
+  max-width: 24ch;
+  font-size: var(--text-display);
+  font-weight: 660;
+  font-stretch: 116%;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  animation: settle 520ms var(--ease-out) both;
+}
+
+.aside {
+  display: grid;
+  justify-items: start;
+  gap: 0.875rem;
+  padding-bottom: 0.375rem;
+}
+
+.status {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.status strong {
+  color: var(--ink);
+  font-weight: 620;
+}
+
+.lede {
+  max-width: 46ch;
+  color: var(--ink-2);
+  font-size: var(--text-lg);
+  line-height: 1.5;
+}
+
+.caption {
+  max-width: 80ch;
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+}
+
+.key {
+  display: inline-block;
+  width: 0.875rem;
+  height: 0.625rem;
+  margin: 0 0.375rem 0 0.125rem;
+  vertical-align: -0.05em;
+  border-top: 3px solid var(--recession-edge);
+  background: var(--recession);
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(0.25rem);
+  }
+}
+
+@media (width < 56rem) {
+  .copy {
+    grid-template-columns: 1fr;
+  }
+}

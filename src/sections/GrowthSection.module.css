@@ -1,0 +1,95 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
+  gap: 2rem clamp(2rem, 4vw, 3.5rem);
+}
+
+.main {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.reading {
+  align-self: start;
+  padding-left: clamp(1.25rem, 2.5vw, 2rem);
+  border-left: 1px solid var(--rule);
+}
+
+.readingTitle {
+  margin-bottom: 1rem;
+  font-size: var(--text-lg);
+  font-weight: 640;
+}
+
+.insights {
+  display: grid;
+  gap: 1.125rem;
+}
+
+.insights dt {
+  margin-bottom: 0.125rem;
+  font-size: var(--text-sm);
+  font-weight: 640;
+}
+
+.insights dd {
+  margin: 0;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+
+.tableScroller {
+  max-height: 340px;
+  overflow: auto;
+  border-block: 1px solid var(--rule);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: 0.4375rem 0.75rem;
+  border-bottom: 1px solid var(--rule);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+  color: var(--ink-2);
+  font-weight: 560;
+}
+
+.table th:first-child {
+  text-align: left;
+}
+
+.table tbody th {
+  font-weight: 520;
+}
+
+@media (width < 64rem) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .reading {
+    padding: 1.25rem 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .insights {
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: 1.25rem 2rem;
+  }
+}

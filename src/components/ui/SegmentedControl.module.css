@@ -1,0 +1,33 @@
+.group {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--rule);
+  border-radius: calc(var(--radius-sm) + 3px);
+  background: var(--paper);
+}
+
+.segment {
+  padding: 0.3125rem 0.75rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  font-weight: 520;
+  white-space: nowrap;
+  transition:
+    background-color 160ms var(--ease-out),
+    color 160ms var(--ease-out);
+}
+
+.segment:hover {
+  background: var(--wash);
+  color: var(--ink);
+}
+
+.segment[aria-checked='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}

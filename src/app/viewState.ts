@@ -1,0 +1,107 @@
+import { useCallback, useEffect, useState } from 'react';
+import { SERIES, type Measure, type Perspective, type SeriesId } from '../data/catalog.ts';
+
+export const RANGES = [
+  { id: '3a', label: '3 anos', quarters: 12 },
+  { id: '5a', label: '5 anos', quarters: 20 },
+  { id: '10a', label: '10 anos', quarters: 40 },
+  { id: 'tudo', label: 'Desde 1996', quarters: Infinity },
+] as const;
+
+export type RangeId = (typeof RANGES)[number]['id'];
+
+export interface ViewState {
+  readonly perspective: Perspective;
+  readonly measure: Measure;
+  readonly range: RangeId;
+  /** Component lines the reader switched off in the growth chart. */
+  readonly hidden: readonly SeriesId[];
+  /** Quarter under analysis; `null` follows the latest release. */
+  readonly focus: string | null;
+}
+
+export const DEFAULT_VIEW: ViewState = {
+  perspective: 'supply',
+  measure: 'yoy',
+  range: '5a',
+  hidden: [],
+  focus: null,
+};
+
+/*
+ * The URL is part of the interface: every view can be shared as a link.
+ * Parameters use Portuguese slugs because people read and paste them.
+ */
+const PERSPECTIVE_SLUG: Record<Perspective, string> = { supply: 'oferta', demand: 'demanda' };
+const MEASURE_SLUG: Record<Measure, string> = {
+  qoqSa: 'margem',
+  yoy: 'interanual',
+  ttm: '4tri',
+  ytd: 'ano',
+};
+
+const invert = <K extends string>(map: Record<K, string>) =>
+  new Map(Object.entries(map).map(([key, slug]) => [slug as string, key as K]));
+
+const PERSPECTIVE_BY_SLUG = invert(PERSPECTIVE_SLUG);
+const MEASURE_BY_SLUG = invert(MEASURE_SLUG);
+const RANGE_IDS = new Set<string>(RANGES.map((r) => r.id));
+const isSeriesId = (value: string): value is SeriesId => Object.hasOwn(SERIES, value);
+
+/** `2026T3` in the URL ↔ `2026Q3` in the snapshot. */
+const focusFromSlug = (slug: string | null, periods: readonly string[]) => {
+  const key = slug?.replace('T', 'Q') ?? null;
+  return key !== null && periods.includes(key) && key !== periods.at(-1) ? key : null;
+};
+
+export function parseViewState(search: string, periods: readonly string[]): ViewState {
+  const params = new URLSearchParams(search);
+  const range = params.get('periodo') ?? '';
+  return {
+    perspective: PERSPECTIVE_BY_SLUG.get(params.get('otica') ?? '') ?? DEFAULT_VIEW.perspective,
+    measure: MEASURE_BY_SLUG.get(params.get('medida') ?? '') ?? DEFAULT_VIEW.measure,
+    range: RANGE_IDS.has(range) ? (range as RangeId) : DEFAULT_VIEW.range,
+    hidden: (params.get('ocultar') ?? '').split(',').filter(isSeriesId),
+    focus: focusFromSlug(params.get('trimestre'), periods),
+  };
+}
+
+/** Only non-default values are written, so the plain URL stays clean. */
+export function serializeViewState(view: ViewState): string {
+  const params = new URLSearchParams();
+  if (view.perspective !== DEFAULT_VIEW.perspective)
+    params.set('otica', PERSPECTIVE_SLUG[view.perspective]);
+  if (view.measure !== DEFAULT_VIEW.measure) params.set('medida', MEASURE_SLUG[view.measure]);
+  if (view.range !== DEFAULT_VIEW.range) params.set('periodo', view.range);
+  if (view.hidden.length) params.set('ocultar', view.hidden.join(','));
+  if (view.focus) params.set('trimestre', view.focus.replace('Q', 'T'));
+  const query = params.toString().replaceAll('%2C', ',');
+  return query ? `?${query}` : '';
+}
+
+export function useViewState(periods: readonly string[]) {
+  const [view, setView] = useState(() => parseViewState(window.location.search, periods));
+
+  useEffect(() => {
+    const query = serializeViewState(view);
+    if (query !== window.location.search) {
+      window.history.replaceState(null, '', `${window.location.pathname}${query}`);
+    }
+  }, [view]);
+
+  useEffect(() => {
+    const onPopState = () => {
+      setView(parseViewState(window.location.search, periods));
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => {
+      window.removeEventListener('popstate', onPopState);
+    };
+  }, [periods]);
+
+  const update = useCallback((patch: Partial<ViewState>) => {
+    setView((current) => ({ ...current, ...patch }));
+  }, []);
+
+  return [view, update] as const;
+}

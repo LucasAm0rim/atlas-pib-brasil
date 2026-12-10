@@ -1,0 +1,18 @@
+.notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 1.5rem 2.5rem;
+}
+
+.notes dt {
+  margin-bottom: 0.25rem;
+  font-size: var(--text-sm);
+  font-weight: 640;
+}
+
+.notes dd {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
