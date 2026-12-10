@@ -1,180 +1,77 @@
-# Atlas PIB Brasil: Executive GDP Dashboard
+# Atlas PIB Brasil
 
-![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=06131A)
-![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=for-the-badge&logo=vite&logoColor=white)
-![Recharts](https://img.shields.io/badge/Recharts-Data%20Viz-FF6B6B?style=for-the-badge)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38BDF8?style=for-the-badge&logo=tailwindcss&logoColor=06131A)
+Brazil's quarterly GDP, read the way an economist reads an IBGE release: what happened this quarter, which sectors drove it, and how it compares with the last thirty years. All the numbers and all the copy come from official IBGE data. Nothing is typed in by hand.
 
-> A premium macroeconomic dashboard designed to translate quarterly GDP data into a clear executive narrative through visual hierarchy, sector analysis, and presentation-ready storytelling.
+![Headline and GDP level profile since 1996](docs/hero.png)
 
-<img width="1407" height="800" alt="Captura de tela 2026-03-21 204054" src="https://github.com/user-attachments/assets/88f7ce1c-d076-4060-8d42-44074ea17c2f" />
+## What it does
 
----
+- **Writes the headline from the data.** "PIB recua 0,4% no 3º trimestre de 2026 e interrompe 20 altas seguidas" is generated: rules detect streaks, technical recessions, record highs and recoveries. When IBGE publishes a new quarter, the copy updates with it.
+- **Lets you analyze any quarter since 1996.** Select a point on the GDP profile (or any chart) and the whole page is rewritten as of that quarter: headline, indicators, contributions and the activity map. The pandemic shock (`?trimestre=2020T2`) and the 2015 recession (`?trimestre=2015T4`) are good places to start.
+- **Decomposes growth correctly.** Each component's contribution to year-on-year growth is its nominal share in the base period times its volume growth. On the supply side the parts add up to GDP within 0.1 p.p. on average. The residual is shown, not hidden.
+- **Covers both sides of the accounts.** Supply (agriculture, industry, services, net taxes, plus 12 activities) and demand (households, government, investment, exports, imports).
+- **Makes every view shareable.** Perspective, growth measure, period, hidden series and quarter live in the URL.
+- **Exports what you see** as a CSV that opens correctly in Excel and LibreOffice set to pt-BR.
 
-## About The Project
+![Growth by component and reading of the quarter](docs/analysis.png)
 
-`Atlas PIB Brasil` is a portfolio-grade frontend project built to present Brazilian GDP data from the supply-side perspective with the polish of an institutional product.
+## Data
 
-Instead of treating the dashboard as a generic analytics screen, the interface was designed to behave like a presentation layer for committees, strategy teams, and portfolio discussions. The goal is not only to display data, but to help the reader understand what changed, where the pressure is concentrated, and which sectors are still sustaining the aggregate result.
+| SIDRA table                                   | Content                                               |
+| --------------------------------------------- | ----------------------------------------------------- |
+| [5932](https://sidra.ibge.gov.br/tabela/5932) | Growth rates: q/q seasonally adjusted, y/y, 4Q, YTD   |
+| [1621](https://sidra.ibge.gov.br/tabela/1621) | Seasonally adjusted volume index (1995 = 100)         |
+| [1846](https://sidra.ibge.gov.br/tabela/1846) | Current prices (R$ million), for contribution weights |
 
-### Core Intent
+`npm run data:fetch` downloads the three tables and writes `src/data/snapshot.json`. The script validates the snapshot before writing it: the time axis must have no gaps, every series must have the right length, and the GDP series must be complete. The file is committed, so builds are reproducible and the page never depends on SIDRA being online.
 
-- Turn macroeconomic data into a high-clarity visual product
-- Reduce friction in reading sector contribution and momentum
-- Deliver a screen that feels presentation-ready from the first load
-- Combine Apple-like compositional discipline with institutional dashboard density
+A [scheduled workflow](.github/workflows/refresh-data.yml) runs the fetch every Monday. If the numbers changed (a new quarter or a revision), it runs the full test suite, commits the snapshot and redeploys.
 
----
+## Method notes
 
-## Design Direction
+- **Contributions:** `cᵢ(t) = sᵢ · wᵢ(t−4) · gᵢ(t)`, where `w` is the component's share of nominal GDP in the same quarter one year earlier, `g` its y/y volume growth and `s` its sign (−1 for imports). On the demand side the residual also contains the change in inventories, which IBGE publishes only at current prices.
+- **Technical recession:** two or more consecutive quarters of seasonally adjusted contraction. This is a mechanical rule. Official business-cycle dating in Brazil is done by CODACE/FGV.
+- **Vintage:** values are IBGE's latest revision, not the first estimate published for each quarter.
 
-This project was built with strong emphasis on visual restraint, readability, and proportion.
-<img width="1413" height="801" alt="image" src="https://github.com/user-attachments/assets/b5fb6743-e89b-4992-ae05-7435f553cfb2" />
+## Engineering
 
+- **React 19 + TypeScript** in its strictest settings (`strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`) and **ESLint** with `strictTypeChecked`.
+- **Hand-built SVG charts** on `d3-scale` and `d3-shape` instead of a chart library. This gives full control over the marks and keeps the bundle lean.
+- **Pure domain layer.** `src/domain` has no React and no DOM: quarters, contributions, indicators and narrative are plain functions tested against fixtures and against the real snapshot. Every quarter in the series must produce a well-formed headline.
+- **Accessibility:**
+  - Keyboard: charts are keyboard-navigable (←/→ by quarter, PgUp/PgDn by year, Enter to analyze), and the controls follow the WAI-ARIA radio pattern.
+  - Data tables: the activity map is a real `<table>`, and the growth chart has a table view.
+  - Text contrast: all text meets WCAG AA in both themes.
+  - Motion: animations respect `prefers-reduced-motion`.
+- **Color is validated, not eyeballed.** The categorical palette passes color-vision-deficiency checks for adjacent series (ΔE ≥ 11) against both theme surfaces. The diverging scale (contraction ↔ growth) uses a neutral midpoint, and each heatmap cell prints its value, so color is never the only channel.
+- **Themes:** light and dark are tuned separately. The theme is resolved before first paint, so there is no flash.
+- **CI:** type check, lint, formatting and tests on every PR. Deploys go to GitHub Pages.
 
-### UX Principles
-
-- **Single-glance hierarchy**: the most important message appears first
-- **Calm density**: information is rich, but never noisy
-- **Stable proportion**: cards, chart area, and insight panels keep visual balance even with scrolling
-- **Presentation readiness**: the layout feels suitable for portfolio, GitHub showcase, and stakeholder demos
-
-### Interface Decisions
-
-- Sticky analytical sidebar for persistent context
-- Compact hero area with immediate economic interpretation
-- KPI row focused on signal, not decoration
-- Main visualization area centered on trend, contribution, and table views
-- Right rail condensed into executive summary and cycle quality radar
-- Light and dark theme support for premium presentation
-
----
-
-## Dashboard Features
-
-### 1. Executive Narrative Layer
-
-The opening section highlights the economic message behind the data, not just the numbers themselves. It frames the end of 2025 as a period of slower growth quality, with services still cushioning the negative industrial print.
-
-### 2. Sector Analysis
-
-The dashboard compares:
-
-- total GDP
-- services
-- industry
-- agriculture
-- net taxes
-
-Users can isolate specific series through the sidebar filters to simplify the reading and focus only on the sectors relevant to the discussion.
-
-### 3. Multiple Analytical Views
-
-The same dataset can be read through:
-
-- **Sector evolution** with line charts
-- **Contribution by sector** with stacked bars
-- **Quarterly table** for precise numeric reading
-
-### 4. Executive Insight Blocks
-
-The right column condenses the interpretation into:
-
-- key narrative bullets
-- cycle quality scorecards
-- quarter-over-quarter deltas
-- monitoring watchpoints
-
----
-
-## Architecture & Frontend Structure
-
-The application is organized as a modular React interface with clear separation between data, UI primitives, domain components, and formatting utilities.
-
-### Folder Structure
-
-```text
+```
 src/
-├── components/
-│   ├── ui/
-│   │   ├── Button.jsx
-│   │   └── Panel.jsx
-│   ├── AnalyticsPanel.jsx
-│   ├── HeroSection.jsx
-│   ├── InsightsColumn.jsx
-│   ├── MetricsOverview.jsx
-│   └── Sidebar.jsx
-├── data/
-│   └── macroData.js
-├── lib/
-│   └── formatters.js
-├── App.jsx
-├── index.css
-└── main.jsx
+├── app/          App shell, URL view state, CSV export
+├── components/   Charts (LevelProfile, GrowthChart, ContributionChart, Sparkline), heatmap, UI primitives
+├── data/         Series catalog, snapshot schema/validation, snapshot.json
+├── domain/       Quarters, measures, contributions, indicators, narrative (pure, tested)
+├── lib/          Formatting (pt-BR), CSV, hooks
+├── sections/     Page sections
+└── styles/       Design tokens and global styles
+scripts/
+└── fetch-ibge.ts SIDRA → snapshot.json
 ```
 
-### Technical Decisions
+## Running locally
 
-- `App.jsx` orchestrates state, theme, filters, and view selection
-- `macroData.js` centralizes dashboard content, labels, and metrics
-- `formatters.js` isolates numeric display logic
-- `AnalyticsPanel.jsx` is lazy-loaded to improve initial delivery
-- UI primitives keep the visual system reusable and easier to evolve
-
----
-
-## Technical Stack
-
-- **Core**: React 19
-- **Build Tool**: Vite 8
-- **Charts**: Recharts
-- **Icons**: Lucide React
-- **Styling**: Tailwind CSS 4 + custom CSS system
-- **Interaction**: `useDeferredValue`, `startTransition`, lazy loading and suspense fallback
-
----
-
-## Performance & Delivery
-
-This project is not only visually polished; it was also prepared with delivery quality in mind.
-
-- Analytical panel separated into its own lazy-loaded chunk
-- Build configured for GitHub Pages deployment
-- Light and dark themes persisted locally
-- README and repository assets prepared for portfolio presentation
-
----
-
-## How To Run
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/SEU_USUARIO/atlas-pib-brasil.git
-cd atlas-pib-brasil
-```
-
-### 2. Install dependencies
+Requires Node 22.18+ (the fetch script runs TypeScript natively).
 
 ```bash
 npm install
+npm run dev          # development server
+npm run check        # typecheck + lint + format + tests
+npm run build        # production build in dist/
+npm run data:fetch   # refresh the IBGE snapshot
 ```
 
-### 3. Run the development server
+## Source
 
-```bash
-npm run dev
-```
-
-### 4. Build for production
-
-```bash
-npm run build
-```
-
-### 5. Preview the production build
-
-```bash
-npm run preview
-```
-
+Data: IBGE, Contas Nacionais Trimestrais. This is an independent project with no affiliation to IBGE.
