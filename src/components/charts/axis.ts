@@ -1,0 +1,21 @@
+import { parseQuarter } from '../../domain/quarter.ts';
+
+/**
+ * Indices of first quarters to label on a time axis, thinned to fit: every
+ * year, or every 2, 4, 5 or 10 years when the plot is narrow.
+ */
+export function yearTicks(periods: readonly string[], plotWidth: number, minGap = 56): number[] {
+  const firsts = periods.flatMap((period, index) =>
+    parseQuarter(period).quarter === 1 ? [index] : [],
+  );
+  if (firsts.length === 0) return [];
+
+  const years = firsts.length;
+  const pxPerYear = plotWidth / Math.max(1, periods.length / 4);
+  const step = [1, 2, 4, 5, 10].find((s) => s * pxPerYear >= minGap) ?? 10;
+
+  return firsts.filter((index) => {
+    const year = parseQuarter(periods[index] ?? '').year;
+    return years <= 1 || year % step === 0;
+  });
+}

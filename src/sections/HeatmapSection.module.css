@@ -1,0 +1,21 @@
+.scale {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+}
+
+.ramp {
+  width: 8rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--shrink),
+    color-mix(in oklab, var(--shrink) 40%, var(--neutral)),
+    var(--neutral),
+    color-mix(in oklab, var(--grow) 40%, var(--neutral)),
+    var(--grow)
+  );
+}
