@@ -1,0 +1,53 @@
+name: Refresh IBGE data
+
+# IBGE publishes quarterly GDP about 60 days after each quarter closes and
+# revises past quarters along the way. A weekly check catches both.
+on:
+  schedule:
+    - cron: '0 12 * * 1' # Mondays, 09:00 in Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run data:fetch
+
+      # fetchedAt always changes; only commit when the numbers do.
+      - id: diff
+        run: |
+          if git diff --unified=0 src/data/snapshot.json | grep -E '^[+-]\s' | grep -vq fetchedAt; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.diff.outputs.changed == 'true'
+        run: npm run check
+
+      - if: steps.diff.outputs.changed == 'true'
+        run: |
+          latest=$(node -p "require('./src/data/snapshot.json').periods.at(-1)")
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add src/data/snapshot.json
+          git commit -m "chore(data): atualiza snapshot do IBGE até ${latest}"
+          git push
+
+  deploy:
+    needs: refresh
+    if: needs.refresh.outputs.changed == 'true'
+    uses: ./.github/workflows/deploy.yml
