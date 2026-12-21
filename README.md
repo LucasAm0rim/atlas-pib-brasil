@@ -1,77 +1,83 @@
 # Atlas PIB Brasil
 
-Brazil's quarterly GDP, read the way an economist reads an IBGE release: what happened this quarter, which sectors drove it, and how it compares with the last thirty years. All the numbers and all the copy come from official IBGE data. Nothing is typed in by hand.
+O PIB trimestral brasileiro lido como um economista lê a divulgação do IBGE: o que aconteceu no trimestre, quais setores puxaram o resultado e como ele se compara com as últimas três décadas. Os números e os textos saem dos dados oficiais do IBGE, sem nada digitado à mão.
 
-![Headline and GDP level profile since 1996](docs/hero.png)
+![Manchete do trimestre e perfil do nível do PIB desde 1996](docs/hero.png)
 
-## What it does
+## O que o painel faz
 
-- **Writes the headline from the data.** "PIB recua 0,4% no 3º trimestre de 2026 e interrompe 20 altas seguidas" is generated: rules detect streaks, technical recessions, record highs and recoveries. When IBGE publishes a new quarter, the copy updates with it.
-- **Lets you analyze any quarter since 1996.** Select a point on the GDP profile (or any chart) and the whole page is rewritten as of that quarter: headline, indicators, contributions and the activity map. The pandemic shock (`?trimestre=2020T2`) and the 2015 recession (`?trimestre=2015T4`) are good places to start.
-- **Decomposes growth correctly.** Each component's contribution to year-on-year growth is its nominal share in the base period times its volume growth. On the supply side the parts add up to GDP within 0.1 p.p. on average. The residual is shown, not hidden.
-- **Covers both sides of the accounts.** Supply (agriculture, industry, services, net taxes, plus 12 activities) and demand (households, government, investment, exports, imports).
-- **Makes every view shareable.** Perspective, growth measure, period, hidden series and quarter live in the URL.
-- **Exports what you see** as a CSV that opens correctly in Excel and LibreOffice set to pt-BR.
+- **Escreve a manchete a partir dos dados.** "PIB recua 0,4% no 3º trimestre de 2026 e interrompe 20 altas seguidas" é um texto gerado. Regras identificam sequências, recessões técnicas, recordes e retomadas. Quando o IBGE divulga um trimestre, o texto muda junto.
+- **Analisa qualquer trimestre desde 1996.** Selecione um ponto do gráfico, e a página inteira passa a se referir àquele trimestre. Bons pontos de partida são a pandemia (`?trimestre=2020T2`) e a recessão de 2015 (`?trimestre=2015T4`).
+- **Decompõe o crescimento.** A contribuição de cada componente para a taxa interanual é sua participação nominal no período-base vezes seu crescimento em volume. O que a conta não explica aparece como resíduo.
+- **Calcula o carregamento estatístico.** Mostra quanto o PIB cresceria no ano se ficasse parado no nível atual. No 3º trimestre de 2026, o carregamento é de 1,7%.
+- **Cobre as duas óticas.** Oferta (agropecuária, indústria, serviços, impostos e 12 atividades) e demanda (famílias, governo, investimento, exportações e importações).
+- **Permite compartilhar cada visualização.** Ótica, medida, período, séries ocultas e trimestre ficam na URL.
+- **Exporta o que está na tela** em um CSV que abre corretamente no Excel e no LibreOffice em português.
 
-![Growth by component and reading of the quarter](docs/analysis.png)
+![Crescimento por componente e leitura do trimestre](docs/analysis.png)
 
-## Data
+## Dados
 
-| SIDRA table                                   | Content                                               |
-| --------------------------------------------- | ----------------------------------------------------- |
-| [5932](https://sidra.ibge.gov.br/tabela/5932) | Growth rates: q/q seasonally adjusted, y/y, 4Q, YTD   |
-| [1621](https://sidra.ibge.gov.br/tabela/1621) | Seasonally adjusted volume index (1995 = 100)         |
-| [1846](https://sidra.ibge.gov.br/tabela/1846) | Current prices (R$ million), for contribution weights |
+| Tabela do SIDRA                               | Conteúdo                                                       |
+| --------------------------------------------- | -------------------------------------------------------------- |
+| [5932](https://sidra.ibge.gov.br/tabela/5932) | Taxas: na margem, interanual, em quatro trimestres e no ano    |
+| [1621](https://sidra.ibge.gov.br/tabela/1621) | Índice de volume com ajuste sazonal (1995 = 100)               |
+| [1846](https://sidra.ibge.gov.br/tabela/1846) | Preços correntes (R$ milhões), para os pesos das contribuições |
 
-`npm run data:fetch` downloads the three tables and writes `src/data/snapshot.json`. The script validates the snapshot before writing it: the time axis must have no gaps, every series must have the right length, and the GDP series must be complete. The file is committed, so builds are reproducible and the page never depends on SIDRA being online.
+`npm run data:fetch` baixa as três tabelas e grava `src/data/snapshot.json`. Antes de gravar, o script confere se o eixo do tempo não tem lacunas, se as séries têm o tamanho certo e se a do PIB está completa. O arquivo é versionado: os builds são reproduzíveis, e a página não depende de o SIDRA estar no ar.
 
-A [scheduled workflow](.github/workflows/refresh-data.yml) runs the fetch every Monday. If the numbers changed (a new quarter or a revision), it runs the full test suite, commits the snapshot and redeploys.
+Um [workflow agendado](.github/workflows/refresh-data.yml) repete a coleta toda segunda-feira. Se os números mudaram, por divulgação ou revisão, ele roda os testes, faz o commit do snapshot e publica o painel.
 
-## Method notes
+> O GitHub desativa workflows agendados em repositórios públicos após 60 dias sem atividade. Se isso ocorrer, reative "Atualizar dados do IBGE" na aba Actions.
 
-- **Contributions:** `cᵢ(t) = sᵢ · wᵢ(t−4) · gᵢ(t)`, where `w` is the component's share of nominal GDP in the same quarter one year earlier, `g` its y/y volume growth and `s` its sign (−1 for imports). On the demand side the residual also contains the change in inventories, which IBGE publishes only at current prices.
-- **Technical recession:** two or more consecutive quarters of seasonally adjusted contraction. This is a mechanical rule. Official business-cycle dating in Brazil is done by CODACE/FGV.
-- **Vintage:** values are IBGE's latest revision, not the first estimate published for each quarter.
+## Notas de método
 
-## Engineering
+- **Contribuições:** `cᵢ(t) = sᵢ · wᵢ(t−4) · gᵢ(t)`, em que `w` é a participação do componente no PIB nominal do mesmo trimestre do ano anterior, `g` é seu crescimento interanual em volume e `s` é o sinal (−1 para importações).
+- **Resíduo:** na oferta, é de 0,1 p.p. em média. Na demanda, sobe para perto de 1 p.p., porque inclui a variação de estoques, que o IBGE divulga só a preços correntes.
+- **Carregamento estatístico:** repete o nível com ajuste sazonal nos trimestres que faltam e compara as médias anuais. No 4º trimestre, refere-se ao ano seguinte. É uma conta mecânica, não uma projeção. Fechado o ano, a diferença para a taxa oficial, que usa a série sem ajuste, é de 0,2 p.p. em média.
+- **Recessão técnica:** dois ou mais trimestres seguidos de queda na margem. A datação oficial dos ciclos brasileiros é feita pelo CODACE/FGV.
+- **Revisões:** os valores são os da última revisão do IBGE, e não os da primeira divulgação de cada trimestre.
 
-- **React 19 + TypeScript** in its strictest settings (`strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`) and **ESLint** with `strictTypeChecked`.
-- **Hand-built SVG charts** on `d3-scale` and `d3-shape` instead of a chart library. This gives full control over the marks and keeps the bundle lean.
-- **Pure domain layer.** `src/domain` has no React and no DOM: quarters, contributions, indicators and narrative are plain functions tested against fixtures and against the real snapshot. Every quarter in the series must produce a well-formed headline.
-- **Accessibility:**
-  - Keyboard: charts are keyboard-navigable (←/→ by quarter, PgUp/PgDn by year, Enter to analyze), and the controls follow the WAI-ARIA radio pattern.
-  - Data tables: the activity map is a real `<table>`, and the growth chart has a table view.
-  - Text contrast: all text meets WCAG AA in both themes.
-  - Motion: animations respect `prefers-reduced-motion`.
-- **Color is validated, not eyeballed.** The categorical palette passes color-vision-deficiency checks for adjacent series (ΔE ≥ 11) against both theme surfaces. The diverging scale (contraction ↔ growth) uses a neutral midpoint, and each heatmap cell prints its value, so color is never the only channel.
-- **Themes:** light and dark are tuned separately. The theme is resolved before first paint, so there is no flash.
-- **CI:** type check, lint, formatting and tests on every PR. Deploys go to GitHub Pages.
+## Engenharia
+
+- **React 19 e TypeScript** na configuração mais estrita, com **ESLint** em `strictTypeChecked`.
+- **Gráficos em SVG** feitos com `d3-scale` e `d3-shape`, sem biblioteca de gráficos.
+- **Domínio separado da interface.** `src/domain` não depende de React nem do navegador. Trimestres, contribuições, indicadores e textos são funções puras, testadas com casos simples e com os dados reais. Os testes percorrem todos os trimestres da série para conferir as manchetes.
+- **Acessibilidade:**
+  - Teclado: os gráficos são navegáveis (←/→ por trimestre, PgUp/PgDn por ano, Enter para analisar).
+  - Tabelas: o mapa de atividades é uma `<table>`, e o gráfico de crescimento tem versão em tabela.
+  - Contraste: os textos atendem ao nível AA da WCAG nos dois temas.
+  - Movimento: as animações respeitam `prefers-reduced-motion`.
+- **Cores verificadas.** A paleta categórica foi testada para daltonismo nos dois temas (ΔE ≥ 11 entre séries vizinhas), e cada célula do mapa mostra o valor.
+- **CI:** tipos, lint, formatação e testes em cada pull request.
 
 ```
 src/
-├── app/          App shell, URL view state, CSV export
-├── components/   Charts (LevelProfile, GrowthChart, ContributionChart, Sparkline), heatmap, UI primitives
-├── data/         Series catalog, snapshot schema/validation, snapshot.json
-├── domain/       Quarters, measures, contributions, indicators, narrative (pure, tested)
-├── lib/          Formatting (pt-BR), CSV, hooks
-├── sections/     Page sections
-└── styles/       Design tokens and global styles
+├── app/          estrutura do app, estado na URL e exportação em CSV
+├── components/   gráficos, mapa de atividades e elementos de interface
+├── data/         catálogo das séries, validação e snapshot.json
+├── domain/       trimestres, contribuições, indicadores e textos
+├── lib/          formatação em pt-BR, CSV e hooks
+├── sections/     seções da página
+└── styles/       tokens de design e estilos globais
 scripts/
 └── fetch-ibge.ts SIDRA → snapshot.json
 ```
 
-## Running locally
+## Como executar
 
-Requires Node 22.18+ (the fetch script runs TypeScript natively).
+Requer Node 22.18 ou mais recente, porque o script de coleta roda TypeScript nativamente.
 
 ```bash
 npm install
-npm run dev          # development server
-npm run check        # typecheck + lint + format + tests
-npm run build        # production build in dist/
-npm run data:fetch   # refresh the IBGE snapshot
+npm run dev          # servidor de desenvolvimento
+npm run check        # tipos, lint, formatação e testes
+npm run build        # build de produção em dist/
+npm run data:fetch   # atualiza os dados do IBGE
 ```
 
-## Source
+## Fonte
 
-Data: IBGE, Contas Nacionais Trimestrais. This is an independent project with no affiliation to IBGE.
+IBGE, Contas Nacionais Trimestrais. Projeto independente, sem vínculo com o IBGE.
+
+**Autor:** Lucas Amorim · [GitHub](https://github.com/LucasAm0rim)

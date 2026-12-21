@@ -52,6 +52,14 @@ export function Methodology({ meta }: { readonly meta: SnapshotMeta }) {
           </dd>
         </div>
         <div>
+          <dt>Carregamento estatístico</dt>
+          <dd>
+            Crescimento do ano se o PIB repetir, nos trimestres que faltam, o nível atual com ajuste
+            sazonal. No 4º trimestre, refere-se ao ano seguinte. Não é uma projeção e pode diferir
+            um pouco da taxa anual do IBGE, calculada sem ajuste.
+          </dd>
+        </div>
+        <div>
           <dt>Recessão técnica</dt>
           <dd>
             Dois ou mais trimestres seguidos de queda na margem. É um critério mecânico: a datação

@@ -6,7 +6,7 @@ import { buildHeadline } from '../domain/narrative.ts';
 import { App } from './App.tsx';
 
 beforeAll(() => {
-  // jsdom implements neither; charts and the theme hook need both.
+  // O jsdom não implementa nenhum dos dois, e os gráficos e o tema dependem deles.
   vi.stubGlobal(
     'ResizeObserver',
     class {
@@ -26,13 +26,13 @@ beforeEach(() => {
 });
 
 describe('App', () => {
-  it('leads with the headline of the latest quarter', () => {
+  it('abre com a manchete do trimestre mais recente', () => {
     render(<App />);
     const latest = buildHeadline(snapshot, snapshot.periods.length - 1);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(latest.title);
   });
 
-  it('switches to the demand side and records it in the URL', () => {
+  it('muda para a ótica da demanda e registra a escolha na URL', () => {
     render(<App />);
     const perspective = screen.getByRole('radiogroup', { name: 'Ótica do PIB' });
     fireEvent.click(within(perspective).getByRole('radio', { name: 'Demanda' }));
@@ -41,7 +41,7 @@ describe('App', () => {
     expect(window.location.search).toBe('?otica=demanda');
   });
 
-  it('opens on the quarter named in the URL and returns to the latest', () => {
+  it('abre no trimestre indicado na URL e volta ao mais recente', () => {
     window.history.replaceState(null, '', '/?trimestre=2020T2');
     render(<App />);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(
@@ -52,7 +52,7 @@ describe('App', () => {
     expect(window.location.search).toBe('');
   });
 
-  it('moves between options with the arrow keys', () => {
+  it('percorre as opções com as setas do teclado', () => {
     render(<App />);
     const measure = screen.getByRole('radiogroup', { name: 'Taxa de crescimento' });
     fireEvent.keyDown(within(measure).getByRole('radio', { checked: true }), {
@@ -63,9 +63,9 @@ describe('App', () => {
     );
   });
 
-  it('prints every activity of the heatmap as a table', () => {
+  it('exibe todas as atividades do mapa em uma tabela', () => {
     render(<App />);
     const table = screen.getByRole('table', { name: /Por atividade econômica/ });
-    expect(within(table).getAllByRole('row')).toHaveLength(16); // header + 15 activities
+    expect(within(table).getAllByRole('row')).toHaveLength(16); // cabeçalho + 15 atividades
   });
 });

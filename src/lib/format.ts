@@ -1,9 +1,9 @@
 /**
- * Number formatting for pt-BR. Negative values use the typographic minus sign
- * (U+2212), which has the width of `+` and keeps signed columns aligned.
+ * Formatação de números em pt-BR. Negativos usam o sinal de menos tipográfico
+ * (U+2212), que tem a largura de `+` e mantém as colunas alinhadas.
  */
 export const MINUS = '−';
-/** Keeps a value and its unit on the same line. */
+/** Mantém o valor e a unidade na mesma linha. */
 export const NBSP = '\u00a0';
 
 const formatters = new Map<number, Intl.NumberFormat>();
@@ -21,12 +21,12 @@ function decimal(digits: number): Intl.NumberFormat {
 }
 
 interface Options {
-  /** Prefix positive values with `+`. */
+  /** Põe `+` antes dos valores positivos. */
   readonly signed?: boolean;
   readonly digits?: number;
 }
 
-/** Rounds first, so -0.04 prints as `0,0` rather than `−0,0`. */
+/** Arredonda antes, para que -0,04 apareça como `0,0`, e não `−0,0`. */
 function signedNumber(value: number, { signed = false, digits = 1 }: Options): string {
   const rounded = Number(value.toFixed(digits));
   const body = decimal(digits).format(Math.abs(rounded));
@@ -41,11 +41,11 @@ export const formatNumber = (value: number, options: Options = {}): string =>
 export const formatPercent = (value: number, options: Options = {}): string =>
   `${signedNumber(value, options)}%`;
 
-/** Percentage points, for differences between rates and for contributions. */
+/** Pontos percentuais, para diferenças entre taxas e para contribuições. */
 export const formatPoints = (value: number, options: Options = {}): string =>
   `${signedNumber(value, { signed: true, ...options })}${NBSP}p.p.`;
 
-/** IBGE publishes current prices in R$ millions. */
+/** O IBGE divulga os preços correntes em R$ milhões. */
 export const formatTrillions = (millions: number): string =>
   `R$${NBSP}${decimal(1).format(millions / 1_000_000)}${NBSP}tri`;
 

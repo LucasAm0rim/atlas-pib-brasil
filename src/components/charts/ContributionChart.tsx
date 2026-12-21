@@ -20,7 +20,7 @@ interface ContributionChartProps {
 const HEIGHT = 320;
 const MARGIN = { top: 12, right: 12, bottom: 28, left: 44 };
 const MAX_BAR = 24;
-/** Surface gap between stacked segments. */
+/** Espaço entre os segmentos empilhados. */
 const GAP = 2;
 const RADIUS = 4;
 
@@ -28,12 +28,12 @@ interface Segment {
   readonly id: ContributionId;
   readonly top: number;
   readonly bottom: number;
-  /** The segment farthest from the baseline gets the rounded data-end. */
+  /** O segmento mais distante da linha de base recebe a ponta arredondada. */
   readonly outer: boolean;
   readonly up: boolean;
 }
 
-/** Positive parts stack upward from zero, negative parts downward. */
+/** Partes positivas se empilham para cima a partir do zero; negativas, para baixo. */
 function stack(row: ContributionRow, y: (v: number) => number): Segment[] {
   const segments: Segment[] = [];
   for (const up of [true, false]) {
@@ -42,7 +42,7 @@ function stack(row: ContributionRow, y: (v: number) => number): Segment[] {
     parts.forEach((part, i) => {
       const next = edge + part.value;
       const [from, to] = [y(edge), y(next)];
-      // Every segment but the first leaves a gap on its baseline side.
+      // Todos os segmentos, menos o primeiro, deixam um espaço do lado da linha de base.
       const inset = i === 0 ? 0 : GAP;
       const top = up ? to : from + inset;
       const bottom = up ? from - inset : to;
@@ -55,7 +55,7 @@ function stack(row: ContributionRow, y: (v: number) => number): Segment[] {
   return segments;
 }
 
-/** A bar with only its data-end rounded; the baseline end stays square. */
+/** Barra arredondada só na ponta do dado; o lado da linha de base fica reto. */
 function barPath(x: number, width: number, { top, bottom, outer, up }: Segment): string {
   const r = outer ? Math.min(RADIUS, width / 2, bottom - top) : 0;
   const right = x + width;
@@ -159,7 +159,7 @@ export function ContributionChart({ rows, residualLabel, onSelect }: Contributio
                       fill={seriesColor(segment.id)}
                     />
                   ))}
-                  {/* GDP growth: an ink tick with a surface ring, so it reads over any segment. */}
+                  {/* Crescimento do PIB: traço com contorno, legível sobre qualquer segmento. */}
                   <line
                     x1={left - 3}
                     x2={left + barWidth + 3}

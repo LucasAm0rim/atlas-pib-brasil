@@ -1,7 +1,7 @@
 /**
- * Turns the numbers of one quarter into the sentences an analyst would write
- * about it. Every claim is derived from the snapshot: when IBGE publishes a
- * new quarter, the copy updates with it.
+ * Transforma os números de um trimestre nas frases que um analista escreveria.
+ * Toda afirmação é calculada a partir do snapshot: quando o IBGE divulga um
+ * trimestre novo, o texto muda junto.
  */
 import {
   ACTIVITIES,
@@ -13,7 +13,15 @@ import {
 import type { Snapshot } from '../data/schema.ts';
 import { formatPercent, formatPoints } from '../lib/format.ts';
 import { contributionAt, type ContributionPart } from './contributions.ts';
-import { diffusionAt, meanUntil, peakUntil, streakAt, technicalRecessions } from './indicators.ts';
+import {
+  carryOverAt,
+  diffusionAt,
+  directionOf,
+  meanUntil,
+  peakUntil,
+  streakAt,
+  technicalRecessions,
+} from './indicators.ts';
 import { formatQuarter, parseQuarter, yearAgo } from './quarter.ts';
 
 const COUNT = ['', 'uma', 'duas', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez'];
@@ -31,7 +39,7 @@ const ORDINAL = [
   'décima',
 ];
 
-/** Feminine, to agree with "alta" and "queda". */
+/** No feminino, para concordar com "alta" e "queda". */
 const count = (n: number) => COUNT[n] ?? String(n);
 const ordinal = (n: number) => ORDINAL[n] ?? `${n}ª`;
 
@@ -39,7 +47,7 @@ const lowerFirst = (text: string) => text.charAt(0).toLocaleLowerCase('pt-BR') +
 const nameOf = (id: SeriesId) => lowerFirst(SERIES[id].label);
 /** "a indústria", "os serviços" */
 const articleName = (id: SeriesId) => `${SERIES[id].article} ${nameOf(id)}`;
-/** "da indústria", "dos serviços": `de` contracted with the series' article. */
+/** "da indústria", "dos serviços": `de` contraído com o artigo da série. */
 const ofName = (id: SeriesId) => `d${SERIES[id].article} ${nameOf(id)}`;
 const isPlural = (id: SeriesId) => SERIES[id].article.endsWith('s');
 
@@ -61,7 +69,7 @@ export function buildHeadline(snapshot: Snapshot, index: number): Headline {
   const yoy = gdp.yoy[index];
   const ttm = gdp.ttm[index];
   if (period === undefined || qoq == null || yoy == null || ttm == null) {
-    throw new RangeError(`no GDP data at index ${index}`);
+    throw new RangeError(`sem dados do PIB na posição ${index}`);
   }
 
   const when = `no ${formatQuarter(period, 'long')}`;
@@ -100,10 +108,14 @@ export function buildHeadline(snapshot: Snapshot, index: number): Headline {
 
   const sentences = [
     `Sobre o ${formatQuarter(yearAgo(period), 'long')}, a economia ${
-      yoy >= 0 ? 'cresceu' : 'encolheu'
-    } ${percent(yoy)}; em quatro trimestres, ${
-      ttm >= 0 ? 'a alta' : 'a queda'
-    } acumulada é de ${percent(ttm)}.`,
+      directionOf(yoy) === 'flat'
+        ? 'ficou estável'
+        : `${yoy > 0 ? 'cresceu' : 'encolheu'} ${percent(yoy)}`
+    }; em quatro trimestres, ${
+      directionOf(ttm) === 'flat'
+        ? 'o resultado acumulado é de estabilidade'
+        : `${ttm > 0 ? 'a alta' : 'a queda'} acumulada é de ${percent(ttm)}`
+    }.`,
   ];
 
   const current = gdp.level[index];
@@ -126,7 +138,7 @@ export function buildHeadline(snapshot: Snapshot, index: number): Headline {
 }
 
 export interface Insight {
-  readonly id: 'drivers' | 'margin' | 'breadth' | 'history';
+  readonly id: 'drivers' | 'margin' | 'breadth' | 'carryOver' | 'history';
   readonly label: string;
   readonly text: string;
 }
@@ -148,6 +160,20 @@ function driversInsight(
   const drivers = byImpact.filter((part) => (rising ? part.value > 0.05 : part.value < -0.05));
   const offset = byImpact.at(-1);
 
+  if (directionOf(row.total) === 'flat') {
+    const largest = [...components].sort((a, b) => b.value - a.value);
+    const [top, bottom] = [largest[0], largest.at(-1)];
+    const detail =
+      top && bottom && top.value > 0.05 && bottom.value < -0.05
+        ? ` As maiores contribuições vieram ${describePart(top)} e ${describePart(bottom)}.`
+        : '';
+    return {
+      id: 'drivers',
+      label: 'Quem puxou',
+      text: `O PIB ficou estável na comparação interanual.${detail}`,
+    };
+  }
+
   let text = `A ${rising ? 'alta' : 'queda'} interanual de ${percent(row.total)} veio ${
     drivers.length
       ? `sobretudo ${joinList(drivers.slice(0, 2).map(describePart))}`
@@ -156,7 +182,7 @@ function driversInsight(
   if (offset && offset.id !== 'residual' && (rising ? offset.value < -0.05 : offset.value > 0.05)) {
     const plural = isPlural(offset.id);
     const verb = rising ? (plural ? 'tiraram' : 'tirou') : plural ? 'somaram' : 'somou';
-    text += ` Em sentido oposto, ${articleName(offset.id)} ${verb} ${formatPoints(Math.abs(offset.value), { signed: false })}`; // "p.p." closes the sentence
+    text += ` Em sentido oposto, ${articleName(offset.id)} ${verb} ${formatPoints(Math.abs(offset.value), { signed: false })}`; // o ponto de "p.p." encerra a frase
   }
   return { id: 'drivers', label: 'Quem puxou', text };
 }
@@ -208,6 +234,30 @@ function breadthInsight(
   return { id: 'breadth', label: 'Difusão', text };
 }
 
+function carryOverInsight(snapshot: Snapshot, index: number): Insight | null {
+  const carry = carryOverAt(snapshot, index);
+  const period = snapshot.periods[index];
+  if (!carry || period === undefined) return null;
+
+  const { quarter } = parseQuarter(period);
+  const condition =
+    quarter === 4
+      ? 'ficar no nível atual ao longo do próximo ano'
+      : quarter === 3
+        ? 'ficar estável no 4º trimestre'
+        : 'ficar estável nos próximos trimestres';
+  const direction = directionOf(carry.value);
+  const outcome =
+    direction === 'flat'
+      ? 'terá crescimento próximo de zero'
+      : `terá ${direction === 'up' ? 'alta' : 'queda'} de ${percent(carry.value)}`;
+  return {
+    id: 'carryOver',
+    label: 'Carregamento',
+    text: `Se o PIB ${condition}, ${carry.year} ${outcome} na média anual.`,
+  };
+}
+
 function historyInsight(snapshot: Snapshot, index: number): Insight | null {
   const gdp = snapshot.series.gdp;
   const yoy = gdp.yoy[index];
@@ -240,6 +290,7 @@ export function buildInsights(
     driversInsight(snapshot, perspective, index),
     marginInsight(snapshot, perspective, index),
     breadthInsight(snapshot, perspective, index),
+    carryOverInsight(snapshot, index),
     historyInsight(snapshot, index),
   ].filter((insight): insight is Insight => insight !== null);
 }

@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  # Called by refresh-data.yml: pushes made with GITHUB_TOKEN don't trigger other workflows.
+  # Chamado por refresh-data.yml: um push feito com GITHUB_TOKEN não dispara outros workflows.
   workflow_call:
 
 permissions:

@@ -1,30 +1,30 @@
 /**
- * Catalog of the National Accounts series used by the dashboard.
+ * Catálogo das séries das Contas Nacionais usadas no painel.
  *
- * This module is the single source of truth for series identity: the IBGE
- * classification code (used by the fetch script), the display labels and the
- * categorical color slot (used by the UI). It has no runtime dependencies so it
- * can be imported both by the browser bundle and by `scripts/fetch-ibge.ts`.
+ * Este módulo é a única referência para a identidade das séries: o código de
+ * classificação do IBGE (usado na coleta), os rótulos e a posição na paleta de
+ * cores (usados na interface). Não tem dependências em tempo de execução, então
+ * pode ser importado pelo navegador e por `scripts/fetch-ibge.ts`.
  */
 
 export const MEASURES = ['qoqSa', 'yoy', 'ttm', 'ytd'] as const;
-/** Growth-rate measures published by IBGE (table 5932). */
+/** Taxas de crescimento divulgadas pelo IBGE (tabela 5932). */
 export type Measure = (typeof MEASURES)[number];
 
 export type Perspective = 'supply' | 'demand';
 
-/** Categorical slot, resolved to a color by the theme (see tokens.css). */
+/** Posição na paleta categórica, convertida em cor pelo tema (ver tokens.css). */
 export type ColorSlot = 1 | 2 | 3 | 4 | 5;
 
 export interface SeriesDef {
   readonly ibgeCode: number;
   readonly label: string;
-  /** Short label for tight spaces: heatmap rows, tooltips on mobile. */
+  /** Rótulo curto para espaços apertados: linhas do mapa e tooltips no celular. */
   readonly short: string;
-  /** Definite article, for running text: "da indústria", "dos serviços". */
+  /** Artigo definido, para o texto corrido: "da indústria", "dos serviços". */
   readonly article: 'o' | 'a' | 'os' | 'as';
   readonly perspective: Perspective | 'aggregate';
-  /** Parent aggregate for sub-activities (e.g. manufacturing → industry). */
+  /** Setor a que a atividade pertence (por exemplo, transformação → indústria). */
   readonly parent?: 'industry' | 'services';
   readonly slot?: ColorSlot;
 }
@@ -201,7 +201,7 @@ export const SERIES = {
     perspective: 'demand',
     slot: 5,
   },
-  /** Published only at current prices: enters the contribution chart as a residual. */
+  /** Divulgada só a preços correntes: entra no gráfico de contribuições como resíduo. */
   inventories: {
     ibgeCode: 102880,
     article: 'a',
@@ -215,13 +215,13 @@ export type SeriesId = keyof typeof SERIES;
 
 export const SERIES_IDS = Object.keys(SERIES) as SeriesId[];
 
-/** Top-level components of each perspective, in their fixed color order. */
+/** Componentes principais de cada ótica, na ordem fixa das cores. */
 export const COMPONENTS: Record<Perspective, readonly SeriesId[]> = {
   supply: ['services', 'industry', 'agro', 'taxes'],
   demand: ['households', 'government', 'investment', 'exports', 'imports'],
 };
 
-/** Rows of the activity heatmap, grouped under their parent aggregate. */
+/** Linhas do mapa de atividades, agrupadas pelo setor. */
 export const DETAIL_ROWS: Record<Perspective, readonly SeriesId[]> = {
   supply: [
     'agro',
@@ -243,7 +243,7 @@ export const DETAIL_ROWS: Record<Perspective, readonly SeriesId[]> = {
   demand: ['households', 'government', 'investment', 'exports', 'imports'],
 };
 
-/** The twelve activities IBGE opens below the three big sectors: basis of the diffusion index. */
+/** As doze atividades que o IBGE abre dentro dos três grandes setores: base do índice de difusão. */
 export const ACTIVITIES: readonly SeriesId[] = [
   'agro',
   'extractive',

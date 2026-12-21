@@ -48,7 +48,7 @@
   gap: 0.25rem;
 }
 
-/* Below desktop, controls get their own row and scroll sideways rather than wrap. */
+/* Em telas menores, os controles ganham uma linha própria e rolam para o lado. */
 @media (width < 75rem) {
   .inner {
     grid-template-columns: 1fr auto;

@@ -4,19 +4,19 @@ import { parseSnapshot } from './schema.ts';
 import snapshotJson from './snapshot.json';
 
 describe('parseSnapshot', () => {
-  it('accepts the committed IBGE snapshot', () => {
+  it('aceita o snapshot do IBGE versionado', () => {
     const snapshot = parseSnapshot(snapshotJson);
     expect(snapshot.periods.length).toBeGreaterThan(100);
     expect(snapshot.periods[0]).toBe('1996Q2');
   });
 
-  it('rejects gaps in the time axis', () => {
+  it('rejeita lacunas no eixo do tempo', () => {
     const snapshot = makeSnapshot(8);
     const broken = { ...snapshot, periods: snapshot.periods.toSpliced(3, 1, '2030Q1') };
-    expect(() => parseSnapshot(broken)).toThrow(/gap/);
+    expect(() => parseSnapshot(broken)).toThrow(/lacuna/);
   });
 
-  it('rejects series with the wrong length', () => {
+  it('rejeita séries com o tamanho errado', () => {
     const snapshot = makeSnapshot(8);
     const broken = {
       ...snapshot,
@@ -25,7 +25,7 @@ describe('parseSnapshot', () => {
     expect(() => parseSnapshot(broken)).toThrow(/agro\.yoy/);
   });
 
-  it('requires a complete GDP series', () => {
+  it('exige a série do PIB completa', () => {
     const snapshot = makeSnapshot(8);
     const gdp = { ...snapshot.series.gdp, qoqSa: [null, 1, 1, 1, 1, 1, 1, 1] };
     expect(() => parseSnapshot({ ...snapshot, series: { ...snapshot.series, gdp } })).toThrow(

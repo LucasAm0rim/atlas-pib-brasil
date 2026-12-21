@@ -1,7 +1,7 @@
 import { SERIES, type SeriesId } from '../../data/catalog.ts';
 import type { ContributionId } from '../../domain/contributions.ts';
 
-/** Resolves a series to its theme color as a CSS custom property reference. */
+/** Converte uma série na cor do tema, como referência a uma variável CSS. */
 export function seriesColor(id: SeriesId | ContributionId): string {
   if (id === 'gdp') return 'var(--series-gdp)';
   if (id === 'residual') return 'var(--series-residual)';

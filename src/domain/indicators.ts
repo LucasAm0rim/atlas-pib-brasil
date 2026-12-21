@@ -1,15 +1,16 @@
 import type { Measure, SeriesId } from '../data/catalog.ts';
 import type { Snapshot, Values } from '../data/schema.ts';
+import { parseQuarter } from './quarter.ts';
 
 export type Direction = 'up' | 'down' | 'flat';
 
 export interface Streak {
   readonly direction: Direction;
-  /** Consecutive quarters, ending at the given index, moving in `direction`. */
+  /** Trimestres consecutivos, até o índice dado, que se movem em `direction`. */
   readonly length: number;
 }
 
-/** Rates are published with one decimal, so a printed 0,0 is treated as flat. */
+/** As taxas são divulgadas com uma casa, então o que aparece como 0,0 é estável. */
 export const directionOf = (value: number): Direction =>
   Math.abs(value) < 0.05 ? 'flat' : value > 0 ? 'up' : 'down';
 
@@ -33,9 +34,9 @@ export interface Episode {
 }
 
 /**
- * Technical recessions: two or more consecutive quarters of seasonally
- * adjusted contraction. A mechanical rule, not CODACE's official dating,
- * which weighs other indicators too.
+ * Recessões técnicas: dois ou mais trimestres seguidos de queda com ajuste
+ * sazonal. É uma regra mecânica, e não a datação oficial do CODACE, que também
+ * considera outros indicadores.
  */
 export function technicalRecessions(qoqSa: Values): Episode[] {
   const episodes: Episode[] = [];
@@ -60,7 +61,7 @@ export interface Peak {
   readonly value: number;
 }
 
-/** Highest value up to and including `index`; ties keep the most recent one. */
+/** Maior valor até `index`, inclusive; em caso de empate, vale o mais recente. */
 export function peakUntil(values: Values, index: number): Peak | null {
   let peak: Peak | null = null;
   for (let i = 0; i <= index && i < values.length; i++) {
@@ -75,7 +76,7 @@ export interface Diffusion {
   readonly total: number;
 }
 
-/** How many of `ids` grew at `index`: breadth of the expansion. */
+/** Quantas séries de `ids` cresceram em `index`: a difusão do crescimento. */
 export function diffusionAt(
   snapshot: Snapshot,
   ids: readonly SeriesId[],
@@ -105,7 +106,7 @@ export function meanUntil(values: Values, index: number): number | null {
   return count === 0 ? null : sum / count;
 }
 
-/** GDP at current prices over the four quarters ending at `index`, in R$ millions. */
+/** PIB a preços correntes nos quatro trimestres até `index`, em R$ milhões. */
 export function nominalTtm(snapshot: Snapshot, index: number): number | null {
   if (index < 3) return null;
   let sum = 0;
@@ -115,4 +116,38 @@ export function nominalTtm(snapshot: Snapshot, index: number): number | null {
     sum += value;
   }
   return sum;
+}
+
+export interface CarryOver {
+  /** Ano a que o carregamento se refere. */
+  readonly year: number;
+  /** Crescimento anual, em %, se o PIB ficar parado no nível do trimestre analisado. */
+  readonly value: number;
+}
+
+/**
+ * Carregamento estatístico: quanto o PIB cresceria no ano se os trimestres que
+ * faltam repetissem o nível atual, com ajuste sazonal.
+ *
+ * Do 1º ao 3º trimestre, refere-se ao próprio ano. No 4º, ao ano seguinte. Compara
+ * médias anuais do índice, por isso pode diferir um pouco da taxa oficial, que
+ * usa a série sem ajuste.
+ */
+export function carryOverAt(snapshot: Snapshot, index: number): CarryOver | null {
+  const period = snapshot.periods[index];
+  const current = snapshot.series.gdp.level[index];
+  if (period === undefined || current == null) return null;
+
+  const { year, quarter } = parseQuarter(period);
+  const elapsed = quarter === 4 ? 0 : quarter;
+  const start = index - elapsed - 3; // 1º trimestre do ano-base
+  if (start < 0) return null;
+
+  const levels = snapshot.series.gdp.level.slice(start, index + 1);
+  if (levels.some((value) => value == null)) return null;
+  const sum = (values: Values) => values.reduce<number>((total, value) => total + (value ?? 0), 0);
+
+  const base = sum(levels.slice(0, 4));
+  const projected = sum(levels.slice(4)) + current * (4 - elapsed);
+  return { year: quarter === 4 ? year + 1 : year, value: (projected / base - 1) * 100 };
 }

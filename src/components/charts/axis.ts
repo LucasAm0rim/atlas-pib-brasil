@@ -1,8 +1,8 @@
 import { parseQuarter } from '../../domain/quarter.ts';
 
 /**
- * Indices of first quarters to label on a time axis, thinned to fit: every
- * year, or every 2, 4, 5 or 10 years when the plot is narrow.
+ * Índices dos primeiros trimestres que recebem rótulo no eixo do tempo: todos os
+ * anos ou, em gráficos estreitos, a cada 2, 4, 5 ou 10 anos.
  */
 export function yearTicks(periods: readonly string[], plotWidth: number, minGap = 56): number[] {
   const firsts = periods.flatMap((period, index) =>

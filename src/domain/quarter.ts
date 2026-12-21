@@ -1,4 +1,4 @@
-/** Quarter key as stored in the snapshot: `2026Q3`. */
+/** Chave do trimestre como aparece no snapshot: `2026Q3`. */
 export type QuarterKey = string;
 
 export interface Quarter {
@@ -10,16 +10,16 @@ const PATTERN = /^(\d{4})Q([1-4])$/;
 
 export function parseQuarter(key: QuarterKey): Quarter {
   const match = PATTERN.exec(key);
-  if (!match) throw new RangeError(`invalid quarter key: ${key}`);
+  if (!match) throw new RangeError(`trimestre inválido: ${key}`);
   return { year: Number(match[1]), quarter: Number(match[2]) as Quarter['quarter'] };
 }
 
 export type QuarterStyle = 'compact' | 'short' | 'long';
 
 /**
- * - `compact`: `3T26` (axis ticks, tight cells)
- * - `short`: `3º tri 2026` (labels, tooltips)
- * - `long`: `3º trimestre de 2026` (running text)
+ * - `compact`: `3T26` (marcas do eixo, células estreitas)
+ * - `short`: `3º tri 2026` (rótulos, tooltips)
+ * - `long`: `3º trimestre de 2026` (texto corrido)
  */
 export function formatQuarter(key: QuarterKey, style: QuarterStyle = 'short'): string {
   const { year, quarter } = parseQuarter(key);
@@ -33,7 +33,7 @@ export function formatQuarter(key: QuarterKey, style: QuarterStyle = 'short'): s
   }
 }
 
-/** Same quarter one year earlier, for year-on-year phrasing. */
+/** Mesmo trimestre do ano anterior, para as frases interanuais. */
 export const yearAgo = (key: QuarterKey): QuarterKey => {
   const { year, quarter } = parseQuarter(key);
   return `${year - 1}Q${quarter}`;
