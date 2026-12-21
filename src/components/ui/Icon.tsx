@@ -1,6 +1,6 @@
 import type { SVGProps } from 'react';
 
-/** Hand-drawn 20px stroke icons: the handful the interface needs, no icon library. */
+/** Ícones de traço em 20px: só os que a interface usa, sem biblioteca de ícones. */
 const PATHS = {
   sun: 'M10 3v1.5M10 15.5V17M3 10h1.5M15.5 10H17M5.05 5.05l1.06 1.06M13.89 13.89l1.06 1.06M5.05 14.95l1.06-1.06M13.89 6.11l1.06-1.06M13 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
   moon: 'M16 11.5A6.5 6.5 0 0 1 8.5 4a6.5 6.5 0 1 0 7.5 7.5Z',

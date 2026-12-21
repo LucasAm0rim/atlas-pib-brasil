@@ -3,8 +3,8 @@ import { DEFAULT_VIEW, parseViewState, serializeViewState } from './viewState.ts
 
 const periods = ['2026Q1', '2026Q2', '2026Q3'];
 
-describe('view state in the URL', () => {
-  it('round-trips every field', () => {
+describe('estado da visualização na URL', () => {
+  it('preserva todos os campos na ida e na volta', () => {
     const view = {
       perspective: 'demand',
       measure: 'qoqSa',
@@ -19,17 +19,17 @@ describe('view state in the URL', () => {
     expect(parseViewState(query, periods)).toEqual(view);
   });
 
-  it('keeps the default view out of the URL', () => {
+  it('mantém a visualização padrão fora da URL', () => {
     expect(serializeViewState(DEFAULT_VIEW)).toBe('');
   });
 
-  it('falls back to defaults for unknown or stale values', () => {
+  it('volta ao padrão diante de valores desconhecidos ou antigos', () => {
     expect(
       parseViewState('?otica=x&medida=y&periodo=99a&ocultar=foo,agro&trimestre=1990T1', periods),
     ).toEqual({ ...DEFAULT_VIEW, hidden: ['agro'] });
   });
 
-  it('treats the latest quarter as following the latest release', () => {
+  it('trata o trimestre mais recente como acompanhar a última divulgação', () => {
     expect(parseViewState('?trimestre=2026T3', periods).focus).toBeNull();
   });
 });

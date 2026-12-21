@@ -1,16 +1,16 @@
 /*
- * Design tokens. Components reference roles, never raw hex, so the light and
- * dark themes swap in one place. Chart colors were validated for color-vision
- * deficiency against each theme's surface (adjacent ΔE ≥ 11, see README).
+ * Tokens de design. Os componentes usam papéis, nunca o hex direto, então os
+ * temas claro e escuro mudam num só lugar. As cores dos gráficos foram validadas
+ * para daltonismo na superfície de cada tema (ΔE ≥ 11 entre vizinhas, ver README).
  *
- * The theme is resolved before first paint by the inline script in index.html
- * (stored choice, else the OS preference), which always sets [data-theme].
+ * O tema é definido antes da primeira pintura pelo script do index.html (escolha
+ * salva ou, na falta dela, a do sistema), que sempre preenche [data-theme].
  */
 
 :root {
   color-scheme: light;
 
-  /* Survey-map paper and chart ink */
+  /* Papel de carta topográfica e tinta de gráfico */
   --paper: #f4f6f3;
   --raised: #ffffff;
   --ink: #12263a;
@@ -22,7 +22,7 @@
   --wash: rgb(18 38 58 / 0.05);
   --shadow: 0 1px 2px rgb(18 38 58 / 0.06), 0 8px 24px -6px rgb(18 38 58 / 0.14);
 
-  /* Categorical series (fixed order, never cycled) */
+  /* Séries categóricas (ordem fixa, sem repetição) */
   --series-1: #2f6fd0;
   --series-2: #e0702a;
   --series-3: #00a387;
@@ -31,7 +31,7 @@
   --series-gdp: var(--ink);
   --series-residual: #a3ada8;
 
-  /* Diverging: contraction ↔ growth, neutral midpoint */
+  /* Divergente: queda ↔ crescimento, com meio neutro */
   --grow: #2a63bd;
   --shrink: #c0412b;
   --neutral: #e6eae6;
@@ -41,7 +41,7 @@
   --recession: rgb(192 65 43 / 0.07);
   --recession-edge: rgb(192 65 43 / 0.28);
 
-  /* Type */
+  /* Tipografia */
   --font: 'Archivo Variable', 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --text-xs: 0.75rem;
   --text-sm: 0.8125rem;
@@ -51,7 +51,7 @@
   --text-2xl: 2rem;
   --text-display: clamp(1.875rem, 1.2rem + 2.6vw, 3.25rem);
 
-  /* Space and shape */
+  /* Espaço e forma */
   --gutter: clamp(1rem, 0.4rem + 2.6vw, 3rem);
   --page-max: 82rem;
   --radius-sm: 6px;

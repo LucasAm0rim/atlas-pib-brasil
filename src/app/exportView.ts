@@ -5,7 +5,7 @@ import { formatQuarter } from '../domain/quarter.ts';
 import { downloadText, toCsv, type Cell } from '../lib/csv.ts';
 import type { ViewState } from './viewState.ts';
 
-/** Downloads what the page shows: the selected measure, perspective and period. */
+/** Baixa o que a página mostra: a medida, a ótica e o período selecionados. */
 export function exportView(snapshot: Snapshot, view: ViewState, from: number, to: number) {
   const ids = ['gdp', ...DETAIL_ROWS[view.perspective]] as const;
   const header: Cell[] = ['Trimestre', ...ids.map((id) => SERIES[id].label)];

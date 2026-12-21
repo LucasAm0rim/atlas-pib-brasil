@@ -1,21 +1,21 @@
 import { MEASURES, SERIES_IDS, type Measure, type SeriesId } from './catalog.ts';
 
-/** `null` marks a value IBGE does not publish (e.g. seasonally adjusted net taxes). */
+/** `null` marca um valor que o IBGE não divulga (como impostos com ajuste sazonal). */
 export type Values = readonly (number | null)[];
 
 export type SeriesValues = Readonly<Record<Measure | 'level' | 'nominal', Values>>;
 
 export interface SnapshotMeta {
   readonly source: string;
-  /** SIDRA tables the snapshot was assembled from. */
+  /** Tabelas do SIDRA que compõem o snapshot. */
   readonly tables: readonly number[];
-  /** ISO timestamp of the fetch. */
+  /** Data e hora da coleta, em ISO. */
   readonly fetchedAt: string;
 }
 
 export interface Snapshot {
   readonly meta: SnapshotMeta;
-  /** Quarter keys in chronological order, e.g. `2026Q3`. Contiguous by contract. */
+  /** Trimestres em ordem cronológica, como `2026Q3`, sempre sem lacunas. */
   readonly periods: readonly string[];
   readonly series: Readonly<Record<SeriesId, SeriesValues>>;
 }
@@ -42,12 +42,12 @@ const nextPeriod = (period: string): string => {
 };
 
 /**
- * Validates an unknown JSON value as a {@link Snapshot}. Runs in the fetch
- * script before writing and in tests against the committed file, so a broken
- * IBGE response can never reach the bundle silently.
+ * Valida um JSON desconhecido como {@link Snapshot}. Roda na coleta, antes de
+ * gravar, e nos testes, sobre o arquivo versionado. Assim, uma resposta com
+ * defeito do IBGE nunca chega à página sem aviso.
  */
 export function parseSnapshot(input: unknown): Snapshot {
-  if (!isRecord(input)) throw new SnapshotError('snapshot must be an object');
+  if (!isRecord(input)) throw new SnapshotError('o snapshot deve ser um objeto');
   const { meta, periods, series } = input;
 
   if (
@@ -56,38 +56,38 @@ export function parseSnapshot(input: unknown): Snapshot {
     typeof meta.fetchedAt !== 'string' ||
     !Array.isArray(meta.tables)
   ) {
-    throw new SnapshotError('invalid meta block');
+    throw new SnapshotError('bloco meta inválido');
   }
 
   if (!Array.isArray(periods) || periods.length < 8) {
-    throw new SnapshotError('expected at least eight quarters');
+    throw new SnapshotError('esperados ao menos oito trimestres');
   }
   periods.forEach((period: unknown, index) => {
     if (typeof period !== 'string' || !PERIOD_PATTERN.test(period)) {
-      throw new SnapshotError(`invalid period at ${index}: ${String(period)}`);
+      throw new SnapshotError(`período inválido na posição ${index}: ${String(period)}`);
     }
     const previous: unknown = periods[index - 1];
     if (typeof previous === 'string' && nextPeriod(previous) !== period) {
-      throw new SnapshotError(`gap between ${previous} and ${period}`);
+      throw new SnapshotError(`lacuna entre ${previous} e ${period}`);
     }
   });
 
-  if (!isRecord(series)) throw new SnapshotError('series must be an object');
+  if (!isRecord(series)) throw new SnapshotError('series deve ser um objeto');
   for (const id of SERIES_IDS) {
     const values = series[id];
-    if (!isRecord(values)) throw new SnapshotError(`missing series ${id}`);
+    if (!isRecord(values)) throw new SnapshotError(`série ausente: ${id}`);
     for (const key of VALUE_KEYS) {
       if (!isValues(values[key], periods.length)) {
-        throw new SnapshotError(`series ${id}.${key} must have ${periods.length} values`);
+        throw new SnapshotError(`a série ${id}.${key} deve ter ${periods.length} valores`);
       }
     }
   }
 
-  // The headline aggregate must be complete: every view depends on it.
+  // O PIB precisa estar completo: todas as visualizações dependem dele.
   const gdp = series.gdp as SeriesValues;
   for (const key of VALUE_KEYS) {
     if (gdp[key].some((v) => v === null)) {
-      throw new SnapshotError(`gdp.${key} has gaps`);
+      throw new SnapshotError(`gdp.${key} tem lacunas`);
     }
   }
 

@@ -1,13 +1,13 @@
 /**
- * Downloads the quarterly National Accounts from IBGE's SIDRA API and writes
- * `src/data/snapshot.json`, the only data source of the dashboard.
+ * Baixa as Contas Nacionais Trimestrais da API do SIDRA (IBGE) e grava
+ * `src/data/snapshot.json`, a única fonte de dados do painel.
  *
  *   npm run data:fetch
  *
- * The snapshot is committed so builds are deterministic and the page never
- * depends on SIDRA being up. `.github/workflows/refresh-data.yml` runs this
- * weekly and commits the result when IBGE publishes a new quarter or revises
- * the series (revisions are routine in quarterly accounts).
+ * O snapshot é versionado: os builds são reproduzíveis e a página não depende
+ * de o SIDRA estar no ar. `.github/workflows/refresh-data.yml` roda este script
+ * toda semana e faz commit quando o IBGE divulga um trimestre novo ou revisa a
+ * série (revisões são rotina nas contas trimestrais).
  */
 import { writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -19,7 +19,7 @@ const OUTPUT = fileURLToPath(new URL('../src/data/snapshot.json', import.meta.ur
 
 type Target = Measure | 'level' | 'nominal';
 
-/** SIDRA table → variable code → field of the snapshot it fills. */
+/** Tabela do SIDRA → código da variável → campo do snapshot que ela preenche. */
 const SOURCES = [
   {
     table: 5932, // Taxa de variação do índice de volume trimestral
@@ -37,9 +37,9 @@ const SOURCES = [
 
 interface SidraRow {
   V: string;
-  D2C: string; // variable
-  D3C: string; // period, e.g. 202603
-  D4C: string; // classification 11255 category
+  D2C: string; // variável
+  D3C: string; // período, por exemplo 202603
+  D4C: string; // categoria da classificação 11255
 }
 
 const codeToSeries = new Map<string, SeriesId>(
@@ -50,18 +50,20 @@ async function fetchJson(url: string, attempts = 3): Promise<unknown> {
   for (let attempt = 1; ; attempt++) {
     try {
       const response = await fetch(url, { signal: AbortSignal.timeout(60_000) });
-      if (!response.ok) throw new Error(`HTTP ${response.status} for ${url}`);
+      if (!response.ok) throw new Error(`HTTP ${response.status} em ${url}`);
       return await response.json();
     } catch (error) {
       if (attempt >= attempts) throw error;
       const wait = 2 ** attempt * 1000;
-      console.warn(`  attempt ${attempt} failed (${String(error)}); retrying in ${wait} ms`);
+      console.warn(
+        `  tentativa ${attempt} falhou (${String(error)}); nova tentativa em ${wait} ms`,
+      );
       await new Promise((resolve) => setTimeout(resolve, wait));
     }
   }
 }
 
-/** SIDRA encodes unavailable cells as "-", "..", "...", or "X". */
+/** O SIDRA usa "-", "..", "..." ou "X" para células indisponíveis. */
 const parseValue = (raw: string): number | null => {
   const value = Number(raw);
   return raw.trim() !== '' && Number.isFinite(value) ? value : null;
@@ -78,17 +80,17 @@ async function main() {
     console.log(`→ SIDRA ${table}`);
     const payload = await fetchJson(url);
     if (!Array.isArray(payload) || payload.length < 2) {
-      throw new Error(`unexpected payload from table ${table}`);
+      throw new Error(`resposta inesperada da tabela ${table}`);
     }
 
-    // The first row is the header dictionary.
+    // A primeira linha é o dicionário do cabeçalho.
     for (const row of payload.slice(1) as SidraRow[]) {
       const id = codeToSeries.get(row.D4C);
       const target = (variables as Record<string, Target | undefined>)[row.D2C];
       if (!id || !target) continue;
 
       const period = toPeriodKey(row.D3C);
-      // Only volume tables define the time axis; nominal values reach back further.
+      // Só as tabelas de volume definem o eixo do tempo; os valores correntes começam antes.
       if (table === 5932) periodSet.add(period);
       cells.set(`${id}|${target}|${period}`, parseValue(row.V));
     }
@@ -98,8 +100,8 @@ async function main() {
   const isGdpComplete = (period: string) =>
     targets.every((target) => (cells.get(`gdp|${target}|${period}`) ?? null) !== null);
 
-  // The first published quarter has no quarter-on-quarter rate (there is no
-  // predecessor in the series). Start the axis at the first complete GDP quarter.
+  // O primeiro trimestre publicado não tem variação na margem, porque não há
+  // trimestre anterior. O eixo começa no primeiro trimestre completo do PIB.
   const allPeriods = [...periodSet].sort();
   const periods = allPeriods.slice(allPeriods.findIndex(isGdpComplete));
 
@@ -127,11 +129,11 @@ async function main() {
 
   await writeFile(OUTPUT, formatSnapshot(snapshot));
   console.log(
-    `✓ ${periods.length} quarters (${periods[0]} → ${periods.at(-1)}) written to ${OUTPUT}`,
+    `✓ ${periods.length} trimestres (${periods[0]} → ${periods.at(-1)}) gravados em ${OUTPUT}`,
   );
 }
 
-/** One array per line: compact, yet revisions show up as readable diffs. */
+/** Um vetor por linha: compacto, e as revisões aparecem como diffs legíveis. */
 function formatSnapshot(snapshot: Snapshot): string {
   return (
     JSON.stringify(snapshot, null, 2).replace(

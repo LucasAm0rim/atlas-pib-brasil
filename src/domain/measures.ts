@@ -2,7 +2,7 @@ import type { Measure } from '../data/catalog.ts';
 
 export interface MeasureInfo {
   readonly label: string;
-  /** What the rate compares, in plain language. */
+  /** O que a taxa compara, em linguagem simples. */
   readonly description: string;
 }
 

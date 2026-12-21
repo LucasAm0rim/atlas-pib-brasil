@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import styles from './Chart.module.css';
 
 interface TooltipProps {
-  /** Anchor x in px, relative to the figure. */
+  /** Posição x da âncora em px, relativa à figura. */
   readonly x: number;
   readonly y: number;
   readonly containerWidth: number;
@@ -14,7 +14,7 @@ interface TooltipProps {
 const OFFSET = 14;
 const WIDTH_ESTIMATE = 224;
 
-/** Sits beside the anchor and flips to the other side near the right edge. */
+/** Fica ao lado da âncora e troca de lado perto da borda direita. */
 export function Tooltip({ x, y, containerWidth, title, children, hint }: TooltipProps) {
   const flip = x + OFFSET + WIDTH_ESTIMATE > containerWidth;
   const style: CSSProperties = {
