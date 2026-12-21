@@ -14,8 +14,8 @@ interface SegmentedControlProps<T extends string> {
 }
 
 /**
- * A radio group styled as segments. Follows the WAI-ARIA radio pattern: one
- * tab stop, arrow keys move and select.
+ * Grupo de opções com aparência de segmentos. Segue o padrão de radio do
+ * WAI-ARIA: uma parada de Tab, e as setas movem e selecionam.
  */
 export function SegmentedControl<T extends string>({
   label,

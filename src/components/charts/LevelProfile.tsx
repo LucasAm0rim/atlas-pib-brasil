@@ -14,7 +14,7 @@ import { useCrosshair } from './useCrosshair.ts';
 
 interface LevelProfileProps {
   readonly periods: readonly string[];
-  /** Seasonally adjusted volume index (1995 = 100). */
+  /** Índice de volume com ajuste sazonal (1995 = 100). */
   readonly level: Values;
   readonly qoqSa: Values;
   readonly recessions: readonly Episode[];
@@ -24,13 +24,13 @@ interface LevelProfileProps {
 
 const HEIGHT = 248;
 const MARGIN = { top: 28, right: 40, bottom: 26, left: 0 };
-/** Index points between contour lines. */
+/** Pontos do índice entre as curvas de nível. */
 const CONTOUR_STEP = 20;
 
 /**
- * The level of activity since 1996 drawn as a terrain profile: contour lines
- * stand in for gridlines, technical recessions are shaded, and the quarter
- * under analysis is pinned. Clicking any quarter moves the analysis there.
+ * O nível de atividade desde 1996 desenhado como perfil de terreno: curvas de
+ * nível no lugar da grade, recessões técnicas sombreadas e o trimestre em
+ * análise marcado. Clicar em um trimestre leva a análise até ele.
  */
 export function LevelProfile({
   periods,

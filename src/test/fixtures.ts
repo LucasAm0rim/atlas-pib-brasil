@@ -15,8 +15,8 @@ export function quarters(from: string, count: number): string[] {
 }
 
 /**
- * Builds a valid snapshot of `length` quarters where every value defaults to
- * `fill`; override only what a test is about.
+ * Monta um snapshot válido com `length` trimestres em que todo valor é `fill`;
+ * cada teste sobrescreve só o que lhe interessa.
  */
 export function makeSnapshot(
   length: number,

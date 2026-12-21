@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 
-/** Tracks an element's content width; charts redraw from it instead of scaling a viewBox. */
+/** Acompanha a largura do elemento; os gráficos são redesenhados em vez de escalar o viewBox. */
 export function useElementWidth<T extends HTMLElement>(): [RefObject<T | null>, number] {
   const ref = useRef<T>(null);
   const [width, setWidth] = useState(0);

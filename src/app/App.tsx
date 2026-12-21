@@ -19,7 +19,7 @@ export function App() {
   const [theme, toggleTheme] = useTheme();
   const [view, update] = useViewState(snapshot.periods);
 
-  // Everything on the page is "as of" the focused quarter.
+  // Toda a página se refere ao trimestre em foco.
   const focus = view.focus ? snapshot.periods.indexOf(view.focus) : LATEST;
   const quarters = RANGES.find((range) => range.id === view.range)?.quarters ?? 20;
   const from = Math.max(0, focus - quarters + 1);

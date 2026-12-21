@@ -4,7 +4,7 @@ export type Theme = 'light' | 'dark';
 
 const STORAGE_KEY = 'atlas-pib:theme';
 
-/** index.html resolves the theme before paint; this hook takes over from there. */
+/** O index.html define o tema antes da pintura; este hook assume a partir daí. */
 const readTheme = (): Theme =>
   document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
 
@@ -15,7 +15,7 @@ export function useTheme(): [Theme, () => void] {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
 
-  // Follow the OS until the person picks a theme explicitly.
+  // Segue o sistema operacional até a pessoa escolher um tema.
   useEffect(() => {
     const media = matchMedia('(prefers-color-scheme: dark)');
     const onChange = (event: MediaQueryListEvent) => {
@@ -33,7 +33,7 @@ export function useTheme(): [Theme, () => void] {
       try {
         localStorage.setItem(STORAGE_KEY, next);
       } catch {
-        // Private mode or blocked storage: the choice lasts for this visit only.
+        // Modo privado ou armazenamento bloqueado: a escolha vale só nesta visita.
       }
       return next;
     });

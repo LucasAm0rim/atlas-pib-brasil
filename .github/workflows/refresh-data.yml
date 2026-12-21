@@ -1,10 +1,10 @@
-name: Refresh IBGE data
+name: Atualizar dados do IBGE
 
-# IBGE publishes quarterly GDP about 60 days after each quarter closes and
-# revises past quarters along the way. A weekly check catches both.
+# O IBGE divulga o PIB trimestral cerca de 60 dias depois do fim de cada trimestre
+# e revisa os trimestres anteriores. A checagem semanal capta os dois casos.
 on:
   schedule:
-    - cron: '0 12 * * 1' # Mondays, 09:00 in Brasília
+    - cron: '0 12 * * 1' # Segundas-feiras, 09:00 em Brasília
   workflow_dispatch:
 
 permissions:
@@ -26,7 +26,7 @@ jobs:
       - run: npm ci
       - run: npm run data:fetch
 
-      # fetchedAt always changes; only commit when the numbers do.
+      # fetchedAt sempre muda; o commit só acontece quando os números mudam.
       - id: diff
         run: |
           if git diff --unified=0 src/data/snapshot.json | grep -E '^[+-]\s' | grep -vq fetchedAt; then

@@ -7,20 +7,20 @@ import {
 } from 'react';
 
 interface Options {
-  /** Number of selectable positions along the x axis. */
+  /** Número de posições selecionáveis no eixo x. */
   readonly count: number;
-  /** Maps a pointer x offset (px, relative to the plot area) to a position. */
+  /** Converte a distância x do ponteiro (px, relativa à área do gráfico) em posição. */
   readonly indexAt: (x: number) => number;
-  /** Left edge of the plot area inside the SVG. */
+  /** Borda esquerda da área do gráfico dentro do SVG. */
   readonly offsetX?: number;
   readonly onSelect?: (index: number) => void;
 }
 
 /**
- * Hover, touch and keyboard inspection for charts laid out along an x axis.
- * Arrow keys move one quarter, Page keys one year, Home/End jump to the
- * edges, Enter selects and Escape clears, so every tooltip is reachable
- * without a pointer.
+ * Inspeção por mouse, toque e teclado para gráficos com eixo x.
+ * As setas andam um trimestre; Page Up e Page Down, um ano; Home e End vão às
+ * pontas; Enter seleciona e Escape limpa. Assim, todo tooltip pode ser aberto
+ * sem o mouse.
  */
 export function useCrosshair({ count, indexAt, offsetX = 0, onSelect }: Options) {
   const [active, setActive] = useState<number | null>(null);
@@ -57,7 +57,7 @@ export function useCrosshair({ count, indexAt, offsetX = 0, onSelect }: Options)
     tabIndex: 0,
     onPointerMove,
     onPointerDown: onPointerMove,
-    // Pointer clicks shouldn't leave the keyboard focus ring behind; Tab still focuses the chart.
+    // Clicar não deve deixar o anel de foco do teclado; o Tab continua focando o gráfico.
     onMouseDown: (event: MouseEvent<SVGSVGElement>) => {
       event.preventDefault();
     },

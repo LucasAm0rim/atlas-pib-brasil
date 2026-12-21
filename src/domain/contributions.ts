@@ -5,33 +5,33 @@ export type ContributionId = SeriesId | 'residual';
 
 export interface ContributionPart {
   readonly id: ContributionId;
-  /** Percentage points of GDP year-on-year growth. */
+  /** Pontos percentuais do crescimento interanual do PIB. */
   readonly value: number;
 }
 
 export interface ContributionRow {
   readonly index: number;
   readonly period: string;
-  /** GDP year-on-year growth, which the parts add up to. */
+  /** Crescimento interanual do PIB, que é a soma das partes. */
   readonly total: number;
   readonly parts: readonly ContributionPart[];
 }
 
-/** Imports are a use of supply: their growth subtracts from GDP. */
+/** Importações não são produção nacional: seu crescimento é descontado do PIB. */
 const SIGN: Partial<Record<SeriesId, -1>> = { imports: -1 };
 
 /**
- * Contribution of each component to GDP year-on-year growth:
+ * Contribuição de cada componente para o crescimento interanual do PIB:
  *
  *   cᵢ(t) = sᵢ · wᵢ(t−4) · gᵢ(t)
  *
- * where wᵢ is the component's share of GDP at current prices in the same
- * quarter of the previous year, gᵢ its year-on-year volume growth and sᵢ its
- * sign (−1 for imports). Weighting by the base period's nominal shares mirrors
- * how a chain-linked volume index aggregates, so the parts add up to GDP
- * growth up to a small residual, which is returned explicitly rather than
- * spread across components. On the demand side the residual also carries the
- * change in inventories, which IBGE publishes only at current prices.
+ * em que wᵢ é a participação do componente no PIB a preços correntes no mesmo
+ * trimestre do ano anterior, gᵢ é seu crescimento interanual em volume e sᵢ é
+ * seu sinal (−1 para importações). Ponderar pelas participações nominais do
+ * período-base aproxima a agregação de um índice de volume encadeado. A soma
+ * das partes difere do PIB por um resíduo pequeno, exibido em vez de
+ * redistribuído. Na demanda, o resíduo também contém a variação de estoques,
+ * que o IBGE divulga só a preços correntes.
  */
 export function contributionAt(
   snapshot: Snapshot,
@@ -47,7 +47,7 @@ export function contributionAt(
   for (const id of COMPONENTS[perspective]) {
     const weight = snapshot.series[id].nominal[index - 4];
     const growth = snapshot.series[id].yoy[index];
-    // A missing component would silently inflate the residual: skip the quarter instead.
+    // Um componente ausente inflaria o resíduo sem aviso; melhor pular o trimestre.
     if (weight == null || growth == null) return null;
     parts.push({ id, value: (SIGN[id] ?? 1) * (weight / base) * growth });
   }

@@ -9,8 +9,8 @@ const escape = (cell: Cell): string => {
 };
 
 /**
- * Semicolon-separated with decimal commas and a BOM: opens correctly in Excel
- * and LibreOffice configured for pt-BR, the likely audience of the export.
+ * Separado por ponto e vírgula, com vírgula decimal e BOM: abre corretamente no
+ * Excel e no LibreOffice em pt-BR, o público provável da exportação.
  */
 export const toCsv = (rows: readonly (readonly Cell[])[]): string =>
   '﻿' + rows.map((row) => row.map(escape).join(';')).join('\r\n') + '\r\n';
@@ -21,7 +21,7 @@ export function downloadText(filename: string, content: string, type = 'text/csv
   document.body.append(link);
   link.click();
   link.remove();
-  // Revoke on the next task: some browsers start the download asynchronously.
+  // Revoga na próxima tarefa: alguns navegadores iniciam o download depois.
   setTimeout(() => {
     URL.revokeObjectURL(url);
   }, 0);

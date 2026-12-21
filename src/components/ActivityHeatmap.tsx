@@ -9,21 +9,21 @@ interface ActivityHeatmapProps {
   readonly snapshot: Snapshot;
   readonly rows: readonly SeriesId[];
   readonly measure: Measure;
-  /** Inclusive index range of the columns. */
+  /** Intervalo de índices das colunas, incluindo os extremos. */
   readonly from: number;
   readonly to: number;
   readonly caption: string;
 }
 
 /**
- * Rate at which the color saturates. Quarter-on-quarter moves are an order of
- * magnitude smaller than annual ones, so each measure gets its own scale.
+ * Taxa em que a cor satura. As variações na margem são uma ordem de grandeza
+ * menores que as anuais, então cada medida tem sua própria escala.
  */
 const SATURATION: Record<Measure, number> = { qoqSa: 3, yoy: 8, ttm: 8, ytd: 8 };
 
 /**
- * Activities × quarters as a real table: screen readers navigate it natively
- * and every value is printed, so color is never the only channel.
+ * Atividades × trimestres em uma tabela de verdade: leitores de tela a percorrem
+ * e todos os valores estão escritos, então a cor nunca é o único canal.
  */
 export function ActivityHeatmap({
   snapshot,

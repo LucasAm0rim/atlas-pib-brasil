@@ -14,9 +14,9 @@ export interface ViewState {
   readonly perspective: Perspective;
   readonly measure: Measure;
   readonly range: RangeId;
-  /** Component lines the reader switched off in the growth chart. */
+  /** Linhas de componentes que o leitor ocultou no gráfico de crescimento. */
   readonly hidden: readonly SeriesId[];
-  /** Quarter under analysis; `null` follows the latest release. */
+  /** Trimestre em análise; `null` acompanha a última divulgação. */
   readonly focus: string | null;
 }
 
@@ -29,8 +29,8 @@ export const DEFAULT_VIEW: ViewState = {
 };
 
 /*
- * The URL is part of the interface: every view can be shared as a link.
- * Parameters use Portuguese slugs because people read and paste them.
+ * A URL faz parte da interface: toda visualização pode ser compartilhada por link.
+ * Os parâmetros são em português porque pessoas leem e colam esses endereços.
  */
 const PERSPECTIVE_SLUG: Record<Perspective, string> = { supply: 'oferta', demand: 'demanda' };
 const MEASURE_SLUG: Record<Measure, string> = {
@@ -48,7 +48,7 @@ const MEASURE_BY_SLUG = invert(MEASURE_SLUG);
 const RANGE_IDS = new Set<string>(RANGES.map((r) => r.id));
 const isSeriesId = (value: string): value is SeriesId => Object.hasOwn(SERIES, value);
 
-/** `2026T3` in the URL ↔ `2026Q3` in the snapshot. */
+/** `2026T3` na URL ↔ `2026Q3` no snapshot. */
 const focusFromSlug = (slug: string | null, periods: readonly string[]) => {
   const key = slug?.replace('T', 'Q') ?? null;
   return key !== null && periods.includes(key) && key !== periods.at(-1) ? key : null;
@@ -66,7 +66,7 @@ export function parseViewState(search: string, periods: readonly string[]): View
   };
 }
 
-/** Only non-default values are written, so the plain URL stays clean. */
+/** Só valores diferentes do padrão são gravados, para manter a URL limpa. */
 export function serializeViewState(view: ViewState): string {
   const params = new URLSearchParams();
   if (view.perspective !== DEFAULT_VIEW.perspective)

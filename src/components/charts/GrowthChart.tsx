@@ -20,7 +20,7 @@ export interface GrowthSeries {
 
 interface GrowthChartProps {
   readonly periods: readonly string[];
-  /** Drawn in order; the GDP line is drawn last so it sits on top. */
+  /** Desenhadas em ordem; a linha do PIB vem por último para ficar por cima. */
   readonly series: readonly GrowthSeries[];
   readonly label: string;
   readonly onSelect: (offset: number) => void;

@@ -8,7 +8,7 @@ interface SparklineProps {
   readonly height?: number;
 }
 
-/** Recent trend for a stat tile: de-emphasized line, the current quarter in ink. */
+/** Tendência recente de um indicador: linha discreta, com o trimestre atual em destaque. */
 export function Sparkline({ values, width = 112, height = 32 }: SparklineProps) {
   const known = values.filter((v): v is number => v !== null);
   if (known.length < 2) return null;

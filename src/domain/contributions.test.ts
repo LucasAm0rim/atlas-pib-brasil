@@ -7,7 +7,7 @@ import { contributionAt, contributionRange } from './contributions.ts';
 const sum = (values: readonly { value: number }[]) => values.reduce((s, v) => s + v.value, 0);
 
 describe('contributionAt', () => {
-  it('weights growth by the nominal share one year earlier', () => {
+  it('pondera o crescimento pela participação nominal de um ano antes', () => {
     const snapshot = makeSnapshot(5, {
       gdp: { nominal: [100, 0, 0, 0, 0], yoy: [0, 0, 0, 0, 2] },
       services: { nominal: [60, 0, 0, 0, 0], yoy: [0, 0, 0, 0, 3] },
@@ -26,7 +26,7 @@ describe('contributionAt', () => {
     ]);
   });
 
-  it('subtracts imports on the demand side', () => {
+  it('subtrai as importações na ótica da demanda', () => {
     const snapshot = makeSnapshot(5, {
       gdp: { nominal: [100, 1, 1, 1, 1], yoy: [0, 0, 0, 0, 0] },
       imports: { nominal: [20, 1, 1, 1, 1], yoy: [0, 0, 0, 0, 10] },
@@ -35,28 +35,28 @@ describe('contributionAt', () => {
     expect(imports?.value).toBeCloseTo(-2);
   });
 
-  it('always adds up to GDP growth', () => {
+  it('soma sempre o crescimento do PIB', () => {
     const snapshot = makeSnapshot(6);
     const row = contributionAt(snapshot, 'demand', 5);
     expect(row && sum(row.parts)).toBeCloseTo(row?.total ?? NaN);
   });
 
-  it('skips quarters without a base year or with a missing component', () => {
+  it('ignora trimestres sem ano-base ou com componente ausente', () => {
     expect(contributionAt(makeSnapshot(6), 'supply', 3)).toBeNull();
     const gap = makeSnapshot(6, { agro: { yoy: [1, 1, 1, 1, 1, null] } });
     expect(contributionAt(gap, 'supply', 5)).toBeNull();
   });
 });
 
-describe('contributions on IBGE data', () => {
+describe('contribuições nos dados do IBGE', () => {
   const snapshot = parseSnapshot(snapshotJson);
   const rows = contributionRange(snapshot, 'supply', 0, snapshot.periods.length - 1);
 
-  it('covers every quarter after the first year', () => {
+  it('cobre todos os trimestres depois do primeiro ano', () => {
     expect(rows).toHaveLength(snapshot.periods.length - 4);
   });
 
-  it('leaves a small supply-side residual: the approximation is sound', () => {
+  it('deixa resíduo pequeno na ótica da oferta, o que valida a aproximação', () => {
     const residuals = rows.map((row) => Math.abs(row.parts.at(-1)?.value ?? Infinity));
     const mean = residuals.reduce((a, b) => a + b, 0) / residuals.length;
     expect(mean).toBeLessThan(0.2);
