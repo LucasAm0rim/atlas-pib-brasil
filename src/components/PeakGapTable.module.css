@@ -1,0 +1,53 @@
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: 0.3125rem 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  font-weight: 500;
+}
+
+.table thead th {
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+}
+
+.table .value,
+.table .peak {
+  width: 5.25rem;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.table .peak {
+  width: 4.5rem;
+  color: var(--ink-3);
+}
+
+.table td.value {
+  font-weight: 620;
+}
+
+.track {
+  width: 38%;
+  padding-left: 0.75rem !important;
+}
+
+.bar {
+  display: block;
+  height: 0.625rem;
+  min-width: 2px;
+  margin-left: auto;
+  border-radius: 3px 0 0 3px;
+  background: var(--shrink);
+}
+
+.atPeak {
+  background: var(--rule-strong);
+}

@@ -10,11 +10,12 @@ describe('estado da visualização na URL', () => {
       measure: 'qoqSa',
       range: '10a',
       hidden: ['imports', 'exports'],
+      cycle: 'investment',
       focus: '2026Q1',
     } as const;
     const query = serializeViewState(view);
     expect(query).toBe(
-      '?otica=demanda&medida=margem&periodo=10a&ocultar=imports,exports&trimestre=2026T1',
+      '?otica=demanda&medida=margem&periodo=10a&ocultar=imports,exports&ciclo=investimento&trimestre=2026T1',
     );
     expect(parseViewState(query, periods)).toEqual(view);
   });
@@ -25,7 +26,10 @@ describe('estado da visualização na URL', () => {
 
   it('volta ao padrão diante de valores desconhecidos ou antigos', () => {
     expect(
-      parseViewState('?otica=x&medida=y&periodo=99a&ocultar=foo,agro&trimestre=1990T1', periods),
+      parseViewState(
+        '?otica=x&medida=y&periodo=99a&ocultar=foo,agro&ciclo=z&trimestre=1990T1',
+        periods,
+      ),
     ).toEqual({ ...DEFAULT_VIEW, hidden: ['agro'] });
   });
 

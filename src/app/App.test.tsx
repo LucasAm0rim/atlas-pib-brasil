@@ -63,6 +63,23 @@ describe('App', () => {
     );
   });
 
+  it('compara os ciclos na série escolhida e registra a escolha na URL', () => {
+    render(<App />);
+    const control = screen.getByRole('radiogroup', { name: 'Série comparada nos ciclos' });
+    expect(screen.getByRole('heading', { level: 2, name: /^O PIB .* 2014$/ })).toBeDefined();
+    fireEvent.click(within(control).getByRole('radio', { name: 'Famílias' }));
+    expect(
+      screen.getByRole('heading', { level: 2, name: /^O consumo das famílias/ }),
+    ).toBeDefined();
+    expect(window.location.search).toBe('?ciclo=familias');
+  });
+
+  it('lista a distância até o pico de todas as atividades', () => {
+    render(<App />);
+    const table = screen.getByRole('table', { name: 'Distância até o pico' });
+    expect(within(table).getAllByRole('row')).toHaveLength(13); // cabeçalho + 12 atividades
+  });
+
   it('exibe todas as atividades do mapa em uma tabela', () => {
     render(<App />);
     const table = screen.getByRole('table', { name: /Por atividade econômica/ });

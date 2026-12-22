@@ -259,4 +259,13 @@ export const ACTIVITIES: readonly SeriesId[] = [
   'publicAdmin',
 ];
 
+/** Séries que o leitor pode comparar na seção de ciclos. */
+export const CYCLE_SERIES = [
+  'gdp',
+  'households',
+  'investment',
+  'manufacturing',
+] as const satisfies readonly SeriesId[];
+export type CycleSeries = (typeof CYCLE_SERIES)[number];
+
 export const getSeries = (id: SeriesId): SeriesDef => SERIES[id];

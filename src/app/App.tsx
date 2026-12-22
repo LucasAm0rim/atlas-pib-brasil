@@ -3,12 +3,14 @@ import { snapshot } from '../data/index.ts';
 import { technicalRecessions } from '../domain/indicators.ts';
 import { useTheme } from '../lib/useTheme.ts';
 import { ContributionSection } from '../sections/ContributionSection.tsx';
+import { CycleSection } from '../sections/CycleSection.tsx';
 import { GrowthSection } from '../sections/GrowthSection.tsx';
 import { Header } from '../sections/Header.tsx';
 import { HeatmapSection } from '../sections/HeatmapSection.tsx';
 import { Hero } from '../sections/Hero.tsx';
 import { Methodology } from '../sections/Methodology.tsx';
 import { StatStrip } from '../sections/StatStrip.tsx';
+import { StructureSection } from '../sections/StructureSection.tsx';
 import styles from './App.module.css';
 import { exportView } from './exportView.ts';
 import { RANGES, useViewState } from './viewState.ts';
@@ -83,6 +85,20 @@ export function App() {
           perspective={view.perspective}
           measure={view.measure}
           focus={focus}
+        />
+        <CycleSection
+          snapshot={snapshot}
+          series={view.cycle}
+          focus={focus}
+          onChange={(cycle) => {
+            update({ cycle });
+          }}
+        />
+        <StructureSection
+          snapshot={snapshot}
+          perspective={view.perspective}
+          focus={focus}
+          onFocus={setFocus}
         />
         <Methodology meta={snapshot.meta} />
       </main>

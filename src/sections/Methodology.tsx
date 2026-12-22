@@ -67,6 +67,22 @@ export function Methodology({ meta }: { readonly meta: SnapshotMeta }) {
             (Codace/FGV), que considera outros indicadores.
           </dd>
         </div>
+        <div>
+          <dt>Ciclos</dt>
+          <dd>
+            Picos e vales do Codace/FGV. A volta ao pico só conta a partir do vale: uma série pode
+            subir no início da recessão e cair depois. No ciclo de 2014, a queda da pandemia veio
+            antes da recuperação completa e faz parte da perda.
+          </dd>
+        </div>
+        <div>
+          <dt>Taxa de investimento</dt>
+          <dd>
+            Formação bruta de capital fixo dividida pelo PIB, a preços correntes, em quatro
+            trimestres. Muda também com o preço relativo das máquinas e da construção, por isso a
+            leitura cita o volume investido.
+          </dd>
+        </div>
       </dl>
 
       <p className={section.note}>

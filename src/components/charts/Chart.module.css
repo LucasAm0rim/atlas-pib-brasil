@@ -134,3 +134,10 @@
   border-radius: 1px;
   background: var(--swatch);
 }
+
+.endLabel {
+  fill: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
